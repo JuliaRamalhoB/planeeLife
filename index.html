@@ -6,18 +6,24 @@
 <title>Planejamento 2027</title>
 <meta name="description" content="Planejador pessoal do ano com vision board, potes de hábitos, finanças, viagens, livros e retrospectiva.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Manrope:wght@400;500;600;700;800&family=Bodoni+Moda:ital,wght@0,700;1,700&family=Jost:wght@400;500;600;700&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Montserrat:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--gr:28,5,17;--bg:#1c0511;--wine:#6b0f2e;--wr:107,15,46;--wine3:#c2185b;--blue:#2f55ff;--sr:47,85,255;--sky:#9db6ff;--kr:157,182,255;--pink:#ff7eb6;--ar:255,126,182;--blush:#ffc2dc;--ink:#fff4f8;--mut:#e3bccb;--panel:rgba(36,7,21,.78);--line:rgba(255,194,220,.16);--on:var(--on);--dlg:var(--dlg);--shelf:var(--shelf);--r:18px}
+:root{--gr:28,5,17;--bg:#1c0511;--wine:#6b0f2e;--wr:107,15,46;--wine3:#c2185b;--blue:#2f55ff;--sr:47,85,255;--sky:#9db6ff;--kr:157,182,255;--pink:#ff7eb6;--ar:255,126,182;--blush:#ffc2dc;--ink:#fff4f8;--mut:#e3bccb;--panel:rgba(36,7,21,.78);--line:rgba(255,194,220,.16);--on:#2a0516;--dlg:#2a0818;--shelf:#4a1626;--r:18px}
 :root[data-tema=azul]{--gr:5,13,36;--bg:#050d24;--wine:#123a8c;--wr:18,58,140;--wine3:#2a6bff;--blue:#b45cff;--sr:180,92,255;--sky:#d2b3ff;--kr:210,179,255;--pink:#5ab4ff;--ar:90,180,255;--blush:#c4e3ff;--ink:#f2f7ff;--mut:#b6c6e4;--panel:rgba(8,20,52,.78);--line:rgba(196,227,255,.16);--on:#04112b;--dlg:#0b1a3f;--shelf:#1b2c55;--r:18px}
 :root[data-tema=verde]{--gr:3,19,14;--bg:#03130e;--wine:#0d5a3f;--wr:13,90,63;--wine3:#1f9e6e;--blue:#e6b84a;--sr:230,184,74;--sky:#f2dc9b;--kr:242,220,155;--pink:#45e0a0;--ar:69,224,160;--blush:#bdf4dc;--ink:#f1fbf6;--mut:#afd3c3;--panel:rgba(6,30,22,.78);--line:rgba(189,244,220,.15);--on:#03130e;--dlg:#082219;--shelf:#173a2d;--r:18px}
 :root[data-tema=amarelo]{--gr:23,16,4;--bg:#171004;--wine:#6a4a06;--wr:106,74,6;--wine3:#c98a0c;--blue:#ff6f61;--sr:255,111,97;--sky:#ffb4a8;--kr:255,180,168;--pink:#ffcc33;--ar:255,204,51;--blush:#ffe7a3;--ink:#fffaf0;--mut:#e3d2a8;--panel:rgba(36,25,6,.8);--line:rgba(255,231,163,.15);--on:#1a1204;--dlg:#261a06;--shelf:#4a360c;--r:18px}
 :root[data-tema=roxo]{--gr:16,6,28;--bg:#10061c;--wine:#4b1d82;--wr:75,29,130;--wine3:#8a3ffc;--blue:#ff6fae;--sr:255,111,174;--sky:#ffb8d6;--kr:255,184,214;--pink:#c58bff;--ar:197,139,255;--blush:#e6ceff;--ink:#faf5ff;--mut:#d0bfe6;--panel:rgba(26,10,44,.8);--line:rgba(230,206,255,.16);--on:#160826;--dlg:#1d0b33;--shelf:#34175a;--r:18px}
+:root{--fd:"Playfair Display",Georgia,serif;--fb:Manrope,system-ui,sans-serif;--fs:italic;--fw:800}
+:root[data-fonte=fashion]{--fd:"Bodoni Moda",Didot,Georgia,serif;--fb:Jost,system-ui,sans-serif;--fs:italic;--fw:700}
+:root[data-fonte=moderna]{--fd:Syne,system-ui,sans-serif;--fb:"DM Sans",system-ui,sans-serif;--fs:normal;--fw:800}
+:root[data-fonte=delicada]{--fd:"Cormorant Garamond",Georgia,serif;--fb:Montserrat,system-ui,sans-serif;--fs:italic;--fw:700}
+:root[data-fonte=revista]{--fd:"DM Serif Display",Georgia,serif;--fb:Figtree,system-ui,sans-serif;--fs:italic;--fw:400}
+:root[data-fonte=minimal]{--fd:Outfit,system-ui,sans-serif;--fb:Outfit,system-ui,sans-serif;--fs:normal;--fw:700}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;color-scheme:dark;min-height:100vh}
-h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0;font-weight:800}
-h1{font-size:clamp(32px,5vw,50px);font-style:italic}
-h2{font-size:clamp(28px,3.6vw,40px);font-style:italic}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip;color-scheme:dark;min-height:100vh}
+h1,h2,h3{font-family:var(--fd);line-height:1.05;margin:0;font-weight:var(--fw)}
+h1{font-size:clamp(32px,5vw,50px);font-style:var(--fs)}
+h2{font-size:clamp(28px,3.6vw,40px);font-style:var(--fs)}
 h3{font-size:22px}
 a{color:var(--sky)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -44,7 +50,7 @@ button.x:hover{color:var(--pink)}
 header,main,footer{position:relative;z-index:1}
 header{position:sticky;top:0;z-index:50;background:rgba(var(--gr),.96);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .hin{max-width:1240px;margin:0 auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
-.brand{font-family:"Playfair Display",serif;font-style:italic;font-weight:800;font-size:24px;white-space:nowrap}
+.brand{font-family:var(--fd);font-style:var(--fs);font-weight:var(--fw);font-size:24px;white-space:nowrap}
 .brand b{color:var(--pink)}
 #mode{font-size:13px;color:var(--mut);margin-left:auto}
 nav{display:flex;gap:4px;overflow-x:auto;width:100%;scrollbar-width:none}
@@ -60,7 +66,7 @@ main{max-width:1240px;margin:0 auto;padding:28px 16px 60px}
 .kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:16px}
 .kpi{padding:16px 18px}
 .kpi small{display:block;color:var(--mut);font-size:14px;font-weight:600}
-.kpi b{display:block;font-family:"Playfair Display",serif;font-size:clamp(26px,3vw,34px);line-height:1.1;margin-top:4px}
+.kpi b{display:block;font-family:var(--fd);font-size:clamp(26px,3vw,34px);line-height:1.1;margin-top:4px}
 .kpi span{font-size:13px;color:var(--mut)}
 .mut{color:var(--mut)}
 .sm-t{font-size:14px}
@@ -94,8 +100,8 @@ ul.chk li .t small{display:block;color:var(--mut);font-size:14px}
 .rl{display:grid;gap:12px}
 .rl div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center}
 .rl i{width:12px;height:12px;border-radius:50%}
-.rl b{font-family:"Playfair Display",serif;font-size:22px}
-.word{font-family:"Playfair Display",serif;font-style:italic;font-weight:800;font-size:clamp(34px,5vw,56px);background:transparent;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:4px 0;color:var(--pink)}
+.rl b{font-family:var(--fd);font-size:22px}
+.word{font-family:var(--fd);font-style:var(--fs);font-weight:var(--fw);font-size:clamp(34px,5vw,56px);background:transparent;border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:4px 0;color:var(--pink)}
 .cols{display:flex;align-items:flex-end;gap:6px;height:180px;margin-top:14px}
 .cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
 .cols i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--pink),var(--wine));min-height:3px}
@@ -142,17 +148,17 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .trip{cursor:pointer;display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--ink);font-weight:500;border-radius:var(--r);min-height:0;padding:20px;width:100%}
 .trip:hover{border-color:var(--pink)}
 .trip h3{font-size:26px}
-.big{font-family:"Playfair Display",serif;font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.1}
+.big{font-family:var(--fd);font-size:clamp(30px,4vw,44px);font-weight:var(--fw);line-height:1.1}
 /* books */
 .shelf{margin-bottom:26px}
 .shelf .books{display:flex;align-items:flex-end;gap:5px;flex-wrap:wrap;padding:14px 14px 0;min-height:110px;border-bottom:14px solid var(--shelf);border-radius:0 0 6px 6px;box-shadow:0 12px 20px rgba(0,0,0,.35)}
-.spine{writing-mode:vertical-rl;transform:rotate(180deg);border-radius:4px 4px 2px 2px;padding:10px 6px;font-family:"Playfair Display",serif;font-weight:700;font-size:14px;color:#fff;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:0;box-shadow:inset -4px 0 0 rgba(0,0,0,.18),inset 3px 0 0 rgba(255,255,255,.12)}
+.spine{writing-mode:vertical-rl;transform:rotate(180deg);border-radius:4px 4px 2px 2px;padding:10px 6px;font-family:var(--fd);font-weight:700;font-size:14px;color:#fff;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-height:0;box-shadow:inset -4px 0 0 rgba(0,0,0,.18),inset 3px 0 0 rgba(255,255,255,.12)}
 .spine:hover{transform:rotate(180deg) translateY(8px)}
 .stars{color:var(--pink);letter-spacing:2px;white-space:nowrap}
 /* wish */
 .wish{display:flex;flex-direction:column;gap:8px}
 .wish.bought{opacity:.55}
-.wish .price{font-family:"Playfair Display",serif;font-size:30px;font-weight:800}
+.wish .price{font-family:var(--fd);font-size:30px;font-weight:var(--fw)}
 /* photos */
 .ph{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
 .ph figure{margin:0;position:relative}
@@ -186,7 +192,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 .marks button.on{border-color:var(--ink)}
 .marks .m1{background:#4f7bff;color:#fff}.marks .m5{background:#a06bff;color:#fff}.marks .m0{background:#fff4f8;color:var(--on)}
 .cnt{display:flex;align-items:center;justify-content:center;gap:14px}
-.cnt b{font-family:"Playfair Display",serif;font-size:30px;min-width:4ch;text-align:center}
+.cnt b{font-family:var(--fd);font-size:30px;min-width:4ch;text-align:center}
 .cnt button{width:48px;padding:0;font-size:22px}
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
 .lg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
@@ -199,7 +205,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 .collage img{width:100%;border-radius:14px;margin-bottom:10px;display:block;break-inside:avoid;cursor:pointer}
 .month{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
 .month h3{color:var(--pink)}
-.month.best h3::after{content:"melhor mês";font-family:Manrope;font-style:normal;font-size:13px;color:var(--sky);display:block;margin-top:4px}
+.month.best h3::after{content:"melhor mês";font-family:var(--fb);font-style:normal;font-size:13px;color:var(--sky);display:block;margin-top:4px}
 @media(max-width:600px){.month{grid-template-columns:minmax(0,1fr);gap:6px}}
 .ent{padding:6px 0}
 .ent small{color:var(--mut);font-weight:700;font-size:13px}
@@ -208,17 +214,22 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 .tema{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px;border-radius:16px;background:rgba(255,255,255,.06);color:var(--ink);border:2px solid transparent;min-height:0;text-align:left}
 .tema i{display:block;width:100%;height:56px;border-radius:10px}
 .tema.on{border-color:var(--ink)}
+.fontes{display:grid;gap:8px}
+.fonte{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);color:var(--ink);border:2px solid transparent;min-height:0;text-align:left;font-weight:400}
+.fonte span{font-size:26px;line-height:1.15}
+.fonte small{color:var(--mut);font-size:14px}
+.fonte.on{border-color:var(--ink)}
 .nudge{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:14px 18px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
-<script>try{const t=localStorage.getItem("plan2027-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<script>try{const t=localStorage.getItem("plan2027-tema");if(t)document.documentElement.dataset.tema=t;const f=localStorage.getItem("plan2027-fonte");if(f&&f!=="classica")document.documentElement.dataset.fonte=f}catch(e){}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div id="bg" class="empty"></div><div id="veil"></div>
 <header><div class="hin">
 <div class="brand">Planejamento <b>2027</b></div>
-<button id="bkBtn" class="ghost sm" data-act="temas">Cores</button><button class="ghost sm" data-act="backup">Backup</button>
+<button id="bkBtn" class="ghost sm" data-act="temas">Estilo</button><button class="ghost sm" data-act="backup">Backup</button>
 <span id="mode">Carregando seus dados…</span>
 <nav id="nav"></nav>
 </div></header>
@@ -231,7 +242,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let CUR='EUR';
+const MOEDAS={EUR:['de-DE','€','Euro (€)'],BRL:['pt-BR','R$','Real (R$)'],GBP:['en-GB','£','Libra (£)']};
+const brl=n=>(+n||0).toLocaleString(MOEDAS[CUR][0],{style:'currency',currency:CUR});
+const brl0=n=>(+n||0).toLocaleString(MOEDAS[CUR][0],{style:'currency',currency:CUR,maximumFractionDigits:0});
+const CS=()=>MOEDAS[CUR][1];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -252,6 +267,12 @@ const PALS={
   amarelo:['#ffcc33','#ff6f61','#c98a0c','#ffb4a8','#ffe7a3','#ff9f1c','#f25f5c','#ffd6a5','#a86a00','#ff8fab','#7bdff2','#e9c46a'],
   roxo:['#c58bff','#ff6fae','#8a3ffc','#ffb8d6','#e6ceff','#6c63ff','#ff9de2','#b388ff','#5a1a8c','#f7a1ff','#7ad3ff','#ffc857']};
 const TEMAS=[['vinho','Vinho','#6b0f2e','#ff7eb6','#2f55ff'],['azul','Azul','#123a8c','#5ab4ff','#b45cff'],['verde','Verde','#0d5a3f','#45e0a0','#e6b84a'],['amarelo','Amarelo','#6a4a06','#ffcc33','#ff6f61'],['roxo','Roxo','#4b1d82','#c58bff','#ff6fae']];
+const FONTES=[["classica", "Clássica", "\"Playfair Display\",Georgia,serif", "Manrope,system-ui,sans-serif", "italic", 800], ["fashion", "Fashion", "\"Bodoni Moda\",Didot,Georgia,serif", "Jost,system-ui,sans-serif", "italic", 700], ["moderna", "Moderna", "Syne,system-ui,sans-serif", "\"DM Sans\",system-ui,sans-serif", "normal", 800], ["delicada", "Delicada", "\"Cormorant Garamond\",Georgia,serif", "Montserrat,system-ui,sans-serif", "italic", 700], ["revista", "Revista", "\"DM Serif Display\",Georgia,serif", "Figtree,system-ui,sans-serif", "italic", 400], ["minimal", "Minimalista", "Outfit,system-ui,sans-serif", "Outfit,system-ui,sans-serif", "normal", 700]];
+function applyFonte(f){
+  if(!FONTES.some(x=>x[0]===f))f='classica';
+  if(f==='classica')delete document.documentElement.dataset.fonte;else document.documentElement.dataset.fonte=f;
+  try{localStorage.setItem('plan2027-fonte',f)}catch(e){}
+}
 function applyTema(t){
   if(!PALS[t])t='vinho';
   if(t==='vinho')delete document.documentElement.dataset.tema;else document.documentElement.dataset.tema=t;
@@ -403,7 +424,7 @@ V.inicio=()=>{
   <div class="hero">
     <section class="panel">
       <div class="row"><h3>Índice do ano</h3><span class="sp"></span><span class="big" style="color:var(--pink)">${score}%</span></div>
-      <div class="rings" style="margin-top:12px"><svg viewBox="0 0 260 260" role="img" aria-label="Progresso por área">${rings}<text x="130" y="136" text-anchor="middle" style="fill:var(--ink)" font-family="Playfair Display,serif" font-size="17" font-weight="800" font-style="italic">${YEAR}</text></svg>
+      <div class="rings" style="margin-top:12px"><svg viewBox="0 0 260 260" role="img" aria-label="Progresso por área">${rings}<text x="130" y="136" text-anchor="middle" style="fill:var(--ink);font-family:var(--fd);font-weight:var(--fw);font-style:var(--fs)" font-size="17">${YEAR}</text></svg>
       <div class="rl">${R.map(r=>`<div><i style="background:${r[2]}"></i><span><strong>${r[0]}</strong><br><span class="mut sm-t">${esc(r[3])}</span></span><b>${Math.round(r[1]*100)}%</b></div>`).join('')}</div></div>
     </section>
     <section class="panel" style="display:flex;flex-direction:column;gap:14px">
@@ -458,7 +479,7 @@ V.potes=()=>{
     const sts=hStates(h),done=sts.filter(x=>x==='done').length;
     const ctl=h.freq==='daily'
       ?`<div class="marks">${[[1,'Feito'],[.5,'Meio'],[0,'Não fiz']].map(([n,l])=>`<button class="m${n===.5?5:n} ${v!==undefined&&num(v)===n?'on':''}" data-act="hmark" data-id="${h.id}" data-k="${p.k}" data-v="${n}">${l}</button>`).join('')}</div>`
-      :`<div class="cnt"><button class="ghost" data-act="hcnt" data-id="${h.id}" data-k="${p.k}" data-v="-1" aria-label="Menos um">−</button><b>${num(v)}<span class="mut sm-t" style="font-family:Manrope"> / ${t}</span></b><button data-act="hcnt" data-id="${h.id}" data-k="${p.k}" data-v="1" aria-label="Mais um">+</button></div>`;
+      :`<div class="cnt"><button class="ghost" data-act="hcnt" data-id="${h.id}" data-k="${p.k}" data-v="-1" aria-label="Menos um">−</button><b>${num(v)}<span class="mut sm-t" style="font-family:var(--fb)"> / ${t}</span></b><button data-act="hcnt" data-id="${h.id}" data-k="${p.k}" data-v="1" aria-label="Mais um">+</button></div>`;
     return `<article class="panel jar">
       <div class="row"><span class="tag">${FREQ[h.freq]}</span>${h.freq!=='daily'?`<span class="tag p">${t}× por ${h.freq==='weekly'?'semana':'mês'}</span>`:''}<span class="sp"></span><button class="x" data-act="edithabit" data-id="${h.id}">Editar</button></div>
       <h3>${esc(h.title)}</h3>
@@ -502,7 +523,7 @@ V.retro=()=>{
     <div class="panel kpi"><small>Potes</small><b>${hs.length?Math.round(hs.reduce((a,h)=>a+hRate(h),0)/hs.length*100)+'%':'–'}</b><span>de aproveitamento</span></div>
   </div>
   ${pics.length?`<section class="panel" style="margin-bottom:16px"><h3 style="margin-bottom:14px">Seu ano em fotos</h3><div class="collage">${pics.map(b=>`<img src="${src(b)}" alt="Foto de comprovação" data-act="bigimg" data-v="${esc(b)}">`).join('')}</div></section>`:''}
-  <section class="panel">${E.length?per.map((es,m)=>es.length?`<div class="month ${m===best&&es.length>1?'best':''}"><h3>${MESL[m]}</h3><div>${es.map(e=>`<div class="ent"><small>${e.t} · ${fmtD(e.d)}</small><div style="${e.big?'font-family:Playfair Display,serif;font-size:22px;font-weight:800':'font-weight:700'}">${esc(e.n)}</div>${e.sub?`<div class="mut sm-t">${esc(e.sub)}</div>`:''}${(e.ph||[]).filter(b=>burl.has(b)).length?`<div class="thumbs">${e.ph.filter(b=>burl.has(b)).map(b=>`<img src="${src(b)}" alt="Comprovação" data-act="bigimg" data-v="${esc(b)}">`).join('')}</div>`:''}</div>`).join('')}</div></div>`:'').join(''):`<div class="empty-s"><h3>Sua retrospectiva começa aqui</h3>Conclua mini objetivos, termine livros e marque desejos como comprados. Cada conquista de ${YEAR} aparece aqui no mês em que aconteceu.</div>`}</section>`;
+  <section class="panel">${E.length?per.map((es,m)=>es.length?`<div class="month ${m===best&&es.length>1?'best':''}"><h3>${MESL[m]}</h3><div>${es.map(e=>`<div class="ent"><small>${e.t} · ${fmtD(e.d)}</small><div style="${e.big?'font-family:var(--fd);font-size:22px;font-weight:var(--fw)':'font-weight:700'}">${esc(e.n)}</div>${e.sub?`<div class="mut sm-t">${esc(e.sub)}</div>`:''}${(e.ph||[]).filter(b=>burl.has(b)).length?`<div class="thumbs">${e.ph.filter(b=>burl.has(b)).map(b=>`<img src="${src(b)}" alt="Comprovação" data-act="bigimg" data-v="${esc(b)}">`).join('')}</div>`:''}</div>`).join('')}</div></div>`:'').join(''):`<div class="empty-s"><h3>Sua retrospectiva começa aqui</h3>Conclua mini objetivos, termine livros e marque desejos como comprados. Cada conquista de ${YEAR} aparece aqui no mês em que aconteceu.</div>`}</section>`;
 };
 
 V.calendario=()=>{
@@ -538,7 +559,7 @@ V.financas=()=>{
   const TL={income:'Ganho',invest:'Investimento',expense:'Gasto'};
   const catChart=!cd.length?'<p class="mut">Sem gastos neste mês ainda.</p>':st.fc==='pizza'
     ?`<div class="donut">${donutSvg(cd)}<div class="rl">${cd.map(d=>`<div><i style="background:${d.c}"></i><span>${esc(d.k)}</span><b style="font-size:17px">${brl(d.v)} <span class="mut sm-t">${pct(d.v,exp)}%</span></b></div>`).join('')}</div></div>`
-    :`<div class="vb">${cd.map(d=>`<div><em>${brl(d.v).replace(/,\d\d$/,'')}</em><i style="height:${d.v/cmax*82}%;background:${d.c}"></i><small>${esc(d.k)}</small></div>`).join('')}</div>`;
+    :`<div class="vb">${cd.map(d=>`<div><em>${brl0(d.v)}</em><i style="height:${d.v/cmax*82}%;background:${d.c}"></i><small>${esc(d.k)}</small></div>`).join('')}</div>`;
   return `<div class="top"><div><h2>Finanças de ${MESL[fmo-1].toLowerCase()} ${fy}</h2><p>Lance o que ganhou, investiu e gastou. Os gráficos se montam sozinhos.</p></div>
   <div class="row"><button class="ghost" data-act="fm" data-v="-1" aria-label="Mês anterior">‹</button><input type="month" id="fmPick" value="${fm}" style="width:auto" aria-label="Escolher mês"><button class="ghost" data-act="fm" data-v="1" aria-label="Próximo mês">›</button><button data-act="newtx">Novo lançamento</button></div></div>
   <div class="kpis">
@@ -550,7 +571,7 @@ V.financas=()=>{
   <div class="two">
     <section class="panel"><div class="row"><h3>Para onde foi o dinheiro</h3><span class="sp"></span><div class="seg"><button class="${st.fc==='pizza'?'on':''}" data-act="fc" data-v="pizza">Pizza</button><button class="${st.fc==='coluna'?'on':''}" data-act="fc" data-v="coluna">Coluna</button></div></div><div style="margin-top:14px">${catChart}</div></section>
     <section class="panel"><h3>Meta de investimento</h3>
-      <label class="mut sm-t" for="sInv" style="display:block;margin:12px 0 6px;font-weight:700">Quanto quero investir por mês (R$)</label>
+      <label class="mut sm-t" for="sInv" style="display:block;margin:12px 0 6px;font-weight:700">Quanto quero investir por mês (${CS()})</label>
       <input id="sInv" type="number" inputmode="decimal" min="0" step="10" data-set="investGoal" value="${esc(s.investGoal||'')}" placeholder="Ex.: 500">
       ${ig?`<div class="row" style="margin-top:14px"><div class="bar sp"><i style="width:${pct(inv,ig)}%"></i></div><strong>${pct(inv,ig)}%</strong></div><p class="mut sm-t">${inv>=ig?'Meta do mês batida.':'Faltam '+brl(ig-inv)+' este mês.'}</p>`:''}
     </section>
@@ -572,7 +593,7 @@ V.viagens=()=>{
   ${trips.length?`<div class="grid">${trips.map(t=>{const sv=sum(t.contrib||[],c=>c.amount),tg=tripTarget(t),cs=t.costs||[];return `<button class="panel trip" data-act="opentrip" data-id="${t.id}">
     <span class="row">${t.start?`<span class="tag p">${fmtD(t.start)}${t.end?' – '+fmtD(t.end):''}</span>`:''}${tg&&sv>=tg?'<span class="tag ok">Meta batida</span>':''}</span>
     <h3>${esc(t.name)}</h3>${t.dest?`<span class="mut">${esc(t.dest)}</span>`:''}
-    <span class="big">${brl(sv)} <span class="mut sm-t" style="font-family:Manrope">de ${brl(tg)}</span></span>
+    <span class="big">${brl(sv)} <span class="mut sm-t" style="font-family:var(--fb)">de ${brl(tg)}</span></span>
     <span class="bar" style="width:100%"><i style="width:${pct(sv,tg)}%"></i></span>
     <span class="mut sm-t">${cs.filter(c=>c.paid).length} de ${cs.length} custos pagos · ${(t.acts||[]).length} programas</span></button>`}).join('')}</div>`
   :`<div class="panel empty-s"><h3>Pra onde você vai em ${YEAR}?</h3>Crie uma viagem e coloque passagem, hospedagem, alimentação e o que quer fazer lá.</div>`}`;
@@ -591,11 +612,11 @@ function tripDetail(t){
   <div class="two">
   <section class="panel"><h3>Custos</h3><p class="mut sm-t" style="margin:6px 0 0">Marque cada item quando estiver pago.</p>
     <ul class="chk">${cs.map((c,i)=>`<li class="${c.paid?'done':''}"><input type="checkbox" ${c.paid?'checked':''} data-act="costpaid" data-i="${i}" aria-label="Pago: ${esc(c.label)}"><span class="t"><b>${esc(c.label)}</b></span><strong>${brl(c.amount)}</strong><button class="x" data-act="costdel" data-i="${i}" aria-label="Remover ${esc(c.label)}">✕</button></li>`).join('')}</ul>
-    <div class="add"><input id="coL" placeholder="Ex.: Passagem, Hospedagem, Alimentação" aria-label="Item de custo" list="costs"><input id="coA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="R$" aria-label="Valor"><button class="sm blue" data-act="costadd">Adicionar</button></div>
+    <div class="add"><input id="coL" placeholder="Ex.: Passagem, Hospedagem, Alimentação" aria-label="Item de custo" list="costs"><input id="coA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${CS()}" aria-label="Valor"><button class="sm blue" data-act="costadd">Adicionar</button></div>
     <datalist id="costs">${['Passagem','Hospedagem','Alimentação','Transporte local','Passeios','Seguro viagem','Compras','Documentos'].map(x=>`<option value="${x}">`).join('')}</datalist>
   </section>
   <section class="panel"><h3>Caixinha</h3><p class="mut sm-t" style="margin:6px 0 0">Cada depósito soma com o que você já tinha.</p>
-    <div class="add"><input id="ctA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Quanto juntei agora (R$)" aria-label="Valor do depósito"><input id="ctN" placeholder="Nota (opcional)" aria-label="Nota"><button class="sm" data-act="ctadd">Depositar</button></div>
+    <div class="add"><input id="ctA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Quanto juntei agora (${CS()})" aria-label="Valor do depósito"><input id="ctN" placeholder="Nota (opcional)" aria-label="Nota"><button class="sm" data-act="ctadd">Depositar</button></div>
     <ul class="dl">${(t.contrib||[]).map((c,i)=>({c,i})).reverse().map(({c,i})=>`<li><span class="d">${fmtD(c.date)}</span><span class="sp">${esc(c.note||'Depósito')}</span><strong>+ ${brl(c.amount)}</strong><button class="x" data-act="ctdel" data-i="${i}" aria-label="Remover depósito">✕</button></li>`).join('')}</ul>
   </section>
   </div>
@@ -727,8 +748,10 @@ function proofView(g,i,k){
 function imgView(b){openDlg({title:'Foto',f:[],noSave:1,extra:`<img class="view-img" src="${src(b)}" alt="Foto de comprovação">`})}
 let pendProof=null,pendImport=null;
 function temasDlg(){
-  const cur=S().tema||'vinho';
-  openDlg({title:'Cor do site',f:[],noSave:1,extra:`<p class="mut" style="margin:0">Escolha a cor principal. O estilo continua o mesmo.</p><div class="temas">${TEMAS.map(([k,l,a,b,c])=>`<button type="button" class="tema ${k===cur?'on':''}" data-act="tema" data-v="${k}"><i style="background:linear-gradient(135deg,${a} 0 40%,${b} 40% 72%,${c} 72%)"></i>${l}</button>`).join('')}</div>`});
+  const cur=S().tema||'vinho',curF=S().fonte||'classica';
+  openDlg({title:'Estilo do site',f:[],noSave:1,extra:`<p class="mut" style="margin:0">Escolha a cor principal. O estilo continua o mesmo.</p><div class="temas">${TEMAS.map(([k,l,a,b,c])=>`<button type="button" class="tema ${k===cur?'on':''}" data-act="tema" data-v="${k}"><i style="background:linear-gradient(135deg,${a} 0 40%,${b} 40% 72%,${c} 72%)"></i>${l}</button>`).join('')}</div>
+  <h3 style="font-size:20px;margin-top:6px">Moeda</h3><div class="seg" style="align-self:start">${Object.entries(MOEDAS).map(([k,m])=>`<button type="button" class="moeda ${k===CUR?'on':''}" data-act="moeda" data-v="${k}">${m[2]}</button>`).join('')}</div>
+  <h3 style="font-size:20px;margin-top:6px">Fonte</h3><div class="fontes">${FONTES.map(([k,l,d,b,fs,fw])=>`<button type="button" class="fonte ${k===curF?'on':''}" data-act="fonte" data-v="${k}"><span style='font-family:${d};font-style:${fs};font-weight:${fw}'>Seu ano, ${YEAR}</span><small style='font-family:${b}'>${l} · texto do dia a dia</small></button>`).join('')}</div>`});
 }
 function backupDlg(){
   const lb=S().lastBackup;
@@ -760,7 +783,7 @@ async function importBk(data){
     await idbx('items','readwrite',s=>{data.items.forEach(i=>s.put(i))});
   }
   items.clear();data.items.forEach(i=>items.set(i.id,i));if(mode!=='idb')persistLocal();
-  applyTema(S().tema||'vinho');bgKey=null;render();
+  applyTema(S().tema||'vinho');applyFonte(S().fonte||'classica');CUR=MOEDAS[S().moeda]?S().moeda:'EUR';bgKey=null;render();
 }
 function stampGoal(g){if(gDone(g)){if(!g.doneAt)g.doneAt=today()}else delete g.doneAt;return g}
 function evForm(e,date){
@@ -772,7 +795,7 @@ function txForm(t){
   t=t||{id:uid(),kind:'txn',type:'expense',date:st.fm===today().slice(0,7)?today():st.fm+'-01'};
   openDlg({title:items.has(t.id)?'Editar lançamento':'Novo lançamento',f:[
     {k:'type',l:'Tipo',t:'select',v:t.type,o:[['income','Ganhei (salário, freela, extra)'],['invest','Investi'],['expense','Gastei']]},
-    {k:'amount',l:'Valor (R$)',t:'number',v:t.amount,req:1},
+    {k:'amount',l:'Valor ('+CS()+')',t:'number',v:t.amount,req:1},
     {k:'cat',l:'Categoria',v:t.cat,list:'catf',ph:'Ex.: Alimentação, Salário, Tesouro Direto'},
     {k:'date',l:'Data',t:'date',v:t.date,req:1},
     {k:'note',l:'Nota (opcional)',v:t.note}],
@@ -785,7 +808,7 @@ function tripForm(t){
     {k:'name',l:'Nome da viagem',v:t.name,req:1,ph:'Ex.: Férias de julho'},
     {k:'dest',l:'Destino',v:t.dest,ph:'Ex.: Lisboa e Porto'},
     {k:'start',l:'Ida',t:'date',v:t.start},{k:'end',l:'Volta',t:'date',v:t.end},
-    {k:'target',l:'Quanto preciso juntar (R$). Deixe vazio para usar a soma dos custos',t:'number',v:t.target}],
+    {k:'target',l:'Quanto preciso juntar ('+CS()+'). Deixe vazio para usar a soma dos custos',t:'number',v:t.target}],
     save:v=>{if(!v.name)return;const n={...t,...v};save(n);st.trip=n.id;render()},del:items.has(t.id)?()=>{st.trip=null;del(t.id)}:null});
 }
 function bookForm(b){
@@ -801,7 +824,7 @@ function bookForm(b){
 function wishForm(w){
   w=w||{id:uid(),kind:'wish',prio:'media',bought:false};
   openDlg({title:items.has(w.id)?'Editar desejo':'Novo desejo',f:[
-    {k:'name',l:'O que eu quero',v:w.name,req:1},{k:'price',l:'Preço (R$)',t:'number',v:w.price},
+    {k:'name',l:'O que eu quero',v:w.name,req:1},{k:'price',l:'Preço ('+CS()+')',t:'number',v:w.price},
     {k:'prio',l:'Prioridade',t:'select',v:w.prio,o:[['alta','Alta'],['media','Média'],['baixa','Pode esperar']]},
     {k:'link',l:'Link da loja (opcional)',t:'url',v:w.link,ph:'https://'},{k:'note',l:'Nota',v:w.note}],
     save:v=>{if(!v.name)return;save({...w,...v,price:num(v.price)})},del:items.has(w.id)?()=>del(w.id):null});
@@ -856,6 +879,8 @@ document.addEventListener('click',e=>{
     case 'bigimg':return imgView(v);
     case 'backup':return backupDlg();
     case 'temas':return temasDlg();
+    case 'moeda':{CUR=MOEDAS[v]?v:'EUR';setS('moeda',CUR);document.querySelectorAll('.moeda').forEach(b=>b.classList.toggle('on',b.dataset.v===CUR));return}
+    case 'fonte':{applyFonte(v);setS('fonte',v);document.querySelectorAll('.fonte').forEach(b=>b.classList.toggle('on',b.dataset.v===v));return}
     case 'tema':{applyTema(v);setS('tema',v);document.querySelectorAll('.tema').forEach(b=>b.classList.toggle('on',b.dataset.v===v));return}
     case 'bkexp':return exportBk(el);
     case 'bkconf':{const d=pendImport;pendImport=null;const stt=document.getElementById('bkst');if(stt)stt.textContent='Importando…';importBk(d).then(()=>{closeDlg();flash('Backup importado')}).catch(err=>{if(stt)stt.textContent=err.message||'Não consegui importar.'});return}
@@ -897,7 +922,7 @@ async function upload(files){
 function useLocal(){
   mode='local';
   try{(JSON.parse(localStorage.getItem('plan2027')||'[]')).forEach(i=>items.set(i.id,i))}catch(e){}
-  applyTema(S().tema||'vinho');
+  applyTema(S().tema||'vinho');applyFonte(S().fonte||'classica');CUR=MOEDAS[S().moeda]?S().moeda:'EUR';
   flash('Sem fotos neste navegador');loaded=true;route();
 }
 (async()=>{
@@ -908,7 +933,7 @@ function useLocal(){
     (its||[]).forEach(i=>items.set(i.id,i));
     (bls||[]).forEach(b=>burl.set(b.id,URL.createObjectURL(b.blob)));
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-    applyTema(S().tema||(()=>{try{return localStorage.getItem('plan2027-tema')}catch(e){return null}})()||'vinho');
+    applyFonte(S().fonte||'classica');CUR=MOEDAS[S().moeda]?S().moeda:'EUR';applyTema(S().tema||(()=>{try{return localStorage.getItem('plan2027-tema')}catch(e){return null}})()||'vinho');
     flash('Salvo neste navegador');loaded=true;route();
   }catch(e){if(!loaded)useLocal()}
 })();
