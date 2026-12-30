@@ -299,6 +299,10 @@ span.pxc:hover{outline:0}
 .layers button.on{background:var(--ink);color:var(--on)}
 .mrow{display:grid;grid-template-columns:90px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px;margin-top:8px}
 .mrow .bar i{background:var(--c)}
+.yearbtn{background:transparent;color:inherit;font:inherit;padding:0 2px;min-height:0;border-radius:8px;display:inline-flex;align-items:baseline;gap:4px}
+.yearbtn b{color:var(--pink)}
+.yearbtn span{font-family:var(--fb);font-style:normal;font-size:13px;color:var(--mut)}
+.yearbtn:hover b{text-decoration:underline}
 .nudge{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:14px 18px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
@@ -308,7 +312,7 @@ span.pxc:hover{outline:0}
 <body>
 <div id="bg" class="empty"></div><div id="veil"></div>
 <header><div class="hin">
-<div class="brand">Planejamento <b>2027</b></div>
+<div class="brand">Planejamento <button class="yearbtn" data-act="ano" aria-label="Trocar de ano"><b id="anoB">2027</b><span aria-hidden="true">▾</span></button></div>
 <nav id="nav" aria-label="Seções"></nav>
 <div class="tools"><span id="mode">Carregando seus dados…</span><button class="ghost sm" data-act="temas">Estilo</button><button class="ghost sm" data-act="backup">Backup</button></div>
 </div></header>
@@ -336,7 +340,14 @@ const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString('pt-BR',{day:'2-digit
 const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;let t=String(v??'').replace(/[^\d,.\-]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const n=parseFloat(t);return isFinite(n)?n:0};
 const pct=(a,b)=>b>0?Math.min(100,Math.round(a/b*100)):0;
 const sum=(a,f)=>a.reduce((s,x)=>s+num(f(x)),0);
-const YEAR=2027;
+const anoPadrao=()=>{const d=new Date();return Math.max(2027,d.getFullYear()+(d.getMonth()===11?1:0))};
+let YEAR=anoPadrao();
+const inY=i=>(i.year||2027)===YEAR;
+const tripYear=t=>t.start?+t.start.slice(0,4):(t.year||2027);
+const goalsY=()=>all('goal').filter(inY);
+const wishesY=()=>all('wish').filter(inY);
+const tripsY=()=>all('trip').filter(t=>tripYear(t)===YEAR);
+const sk=k=>YEAR===2027?k:k+'@'+YEAR;
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MESL=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 let PAL=['#ff7eb6','#2f55ff','#c2185b','#9db6ff','#ffc2dc','#6b8bff','#e8557a','#5a1a8c','#9c1446','#40c4d8','#ffb26b','#7d2a4a'];
@@ -421,12 +432,12 @@ const FREQ={daily:'Diário',weekly:'Semanal',monthly:'Mensal'};
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const pcache={};
 function periods(f){
-  if(pcache[f])return pcache[f];
+  const ck=f+YEAR;if(pcache[ck])return pcache[ck];
   const out=[];
   if(f==='daily')for(let d=new Date(YEAR,0,1);d.getFullYear()===YEAR;d.setDate(d.getDate()+1))out.push({k:ymd(d),s:new Date(d),e:new Date(d)});
   else if(f==='weekly')for(let d=monday(new Date(YEAR,0,1));d.getFullYear()<=YEAR;d.setDate(d.getDate()+7)){const e=new Date(d);e.setDate(e.getDate()+6);out.push({k:ymd(d),s:new Date(d),e})}
   else for(let m=0;m<12;m++)out.push({k:YEAR+'-'+pad(m+1),s:new Date(YEAR,m,1),e:new Date(YEAR,m+1,0)});
-  return pcache[f]=out;
+  return pcache[ck]=out;
 }
 function curIdx(f){const t=pd(today()),p=periods(f);if(t<p[0].s)return 0;const i=p.findIndex(x=>t>=x.s&&t<=x.e);return i<0?p.length-1:i}
 const hTarget=h=>h.freq==='daily'?1:Math.max(1,num(h.target)||1);
@@ -492,13 +503,13 @@ function hojeCard(){
   </section>`;
 }
 V.inicio=()=>{
-  const s=S(),goals=all('goal'),books=all('book'),trips=all('trip'),tx=all('txn'),habits=all('habit');
+  const s=S(),goals=goalsY(),books=all('book'),trips=tripsY(),tx=all('txn'),habits=all('habit');
   const gAvg=goals.length?goals.reduce((a,g)=>a+gProg(g),0)/goals.length:0;
   const read=books.filter(b=>b.status==='read'&&(b.finished||'').startsWith(String(YEAR))).length;
-  const rGoal=num(s.readGoal)||12;
+  const rGoal=num(s[sk('readGoal')])||12;
   const tSaved=sum(trips,t=>sum(t.contrib||[],c=>c.amount)),tTarget=sum(trips,t=>tripTarget(t));
   const inv=sum(tx.filter(t=>t.type==='invest'&&(t.date||'').startsWith(String(YEAR))),t=>t.amount);
-  const invGoal=(num(s.investGoal)||0)*12;
+  const invGoal=(num(s[sk('investGoal')])||0)*12;
   const subsAll=goals.flatMap(g=>g.subs||[]);
   const R=[
     ['Objetivos',gAvg,'var(--pink)',`${goals.filter(gDone).length} de ${goals.length} concluídos`],
@@ -520,7 +531,7 @@ V.inicio=()=>{
   let acc=0;const cum=per.map(v=>acc+=v);const mx=Math.max(1,...cum);
   const curM=now.getFullYear()===YEAR?now.getMonth():(now.getFullYear()>YEAR?11:-1);
   const upcoming=events().filter(e=>e.date>=today()&&(e.type!=='trip'||e.first)).sort((a,b)=>a.date<b.date?-1:1).slice(0,6);
-  const word=esc(s.word||'');
+  const word=esc(s[sk('word')]||'');
   return `
   <div class="top"><div><h1>Seu ano, em crescimento</h1><p>Tudo que você planejou para ${YEAR} num lugar só: o quanto já andou em cada área e o que vem a seguir.</p></div></div>
   ${needBk?`<div class="panel nudge"><span class="sp">${lb?'Seu último backup foi em '+fmtD(lb)+'.':'Você ainda não fez nenhum backup.'} Seus dados ficam só neste navegador, então vale guardar uma cópia.</span><button class="sm" data-act="backup">Fazer backup</button></div>`:''}
@@ -533,9 +544,9 @@ V.inicio=()=>{
     </section>
     <section class="panel" style="display:flex;flex-direction:column;gap:14px">
       <label class="mut sm-t" for="sWord" style="font-weight:700">Palavra do ano</label>
-      <input id="sWord" class="word" data-set="word" value="${word}" placeholder="escreva a sua…" maxlength="30">
+      <input id="sWord" class="word" data-set="${sk('word')}" value="${word}" placeholder="escreva a sua…" maxlength="30">
       <label class="mut sm-t" for="sInt" style="font-weight:700">Intenção: quem você vai ser no fim de ${YEAR}?</label>
-      <textarea id="sInt" data-set="intent" placeholder="Ex.: uma mulher com reserva de emergência, que viajou sozinha e terminou 20 livros.">${esc(s.intent||'')}</textarea>
+      <textarea id="sInt" data-set="${sk('intent')}" placeholder="Ex.: uma mulher com reserva de emergência, que viajou sozinha e terminou 20 livros.">${esc(s[sk('intent')]||'')}</textarea>
       <div><h3 style="font-size:20px">Próximos prazos</h3>
       ${upcoming.length?`<ul class="dl">${upcoming.map(e=>`<li><span class="d">${fmtD(e.date)}</span><span>${esc(e.title)}${e.parent?`<br><span class="mut sm-t">${esc(e.parent)}</span>`:''}</span></li>`).join('')}</ul>`:`<p class="mut sm-t">Nenhum prazo marcado ainda. Coloque datas nos seus objetivos ou no calendário.</p>`}</div>
     </section>
@@ -548,7 +559,7 @@ V.inicio=()=>{
     <div class="panel kpi"><small>Mini objetivos feitos</small><b>${subsAll.filter(x=>x.done).length}<span> / ${subsAll.length}</span></b></div>
     <div class="panel kpi"><small>Investido no ano</small><b>${brl(inv)}</b></div>
     <div class="panel kpi"><small>Guardado para viagens</small><b>${brl(tSaved)}</b></div>
-    <div class="panel kpi"><small>Desejos realizados</small><b>${all('wish').filter(w=>w.bought).length}<span> / ${all('wish').length}</span></b></div>
+    <div class="panel kpi"><small>Desejos realizados</small><b>${wishesY().filter(w=>w.bought).length}<span> / ${wishesY().length}</span></b></div>
   </div>`;
 };
 
@@ -558,7 +569,7 @@ const proofs=(g,i,x)=>{
   return `${ps.length?`<div class="thumbs">${ps.map(([b,k])=>`<img src="${src(b)}" alt="Comprovação" data-act="viewproof" data-id="${g.id}" data-i="${i}" data-k="${k}">`).join('')}</div>`:''}<button class="pf" data-act="addproof" data-id="${g.id}" data-i="${i}">+ foto de comprovação</button>`;
 };
 V.objetivos=()=>{
-  let goals=all('goal').sort((a,b)=>(a.deadline||'9')<(b.deadline||'9')?-1:1);
+  let goals=goalsY().sort((a,b)=>(a.deadline||'9')<(b.deadline||'9')?-1:1);
   if(st.gf==='and')goals=goals.filter(g=>!gDone(g));
   if(st.gf==='ok')goals=goals.filter(gDone);
   const card=g=>{
@@ -578,7 +589,7 @@ V.objetivos=()=>{
 };
 
 V.potes=()=>{
-  const hs=all('habit'),goals=all('goal');
+  const hs=all('habit'),goals=goalsY();
   const card=h=>{
     const P=periods(h.freq),idx=Math.min(P.length-1,Math.max(0,st.hp[h.id]??curIdx(h.freq))),p=P[idx],v=(h.log||{})[p.k],t=hTarget(h);
     const sts=hStates(h),done=sts.filter(x=>x==='done').length;
@@ -605,7 +616,7 @@ V.potes=()=>{
 };
 
 V.retro=()=>{
-  const goals=all('goal'),books=all('book'),trips=all('trip'),wishes=all('wish'),hs=all('habit'),Y=String(YEAR);
+  const goals=goalsY(),books=all('book'),trips=all('trip'),wishes=all('wish'),hs=all('habit'),Y=String(YEAR);
   const E=[];
   goals.forEach(g=>{
     (g.subs||[]).forEach(x=>x.done&&(x.doneAt||'').startsWith(Y)&&E.push({d:x.doneAt,t:'Mini objetivo',n:x.t,sub:g.title,ph:x.proof||[]}));
@@ -711,7 +722,7 @@ V.financas=()=>{
   const s=S(),tx=all('txn'),fm=st.fm,[fy,fmo]=fm.split('-').map(Number);
   const mt=tx.filter(t=>(t.date||'').startsWith(fm)).sort((a,b)=>a.date<b.date?1:-1);
   const inc=sum(mt.filter(t=>t.type==='income'),t=>t.amount),inv=sum(mt.filter(t=>t.type==='invest'),t=>t.amount),exp=sum(mt.filter(t=>t.type==='expense'),t=>t.amount);
-  const left=inc-inv-exp,ig=num(s.investGoal);
+  const left=inc-inv-exp,ig=num(s[sk('investGoal')]);
   const cats={};mt.filter(t=>t.type==='expense').forEach(t=>cats[t.cat||'Outros']=(cats[t.cat||'Outros']||0)+num(t.amount));
   const cd=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>({k,v,c:PAL[i%PAL.length]}));
   const cmax=Math.max(1,...cd.map(d=>d.v));
@@ -734,7 +745,7 @@ V.financas=()=>{
     <section class="panel"><div class="row"><h3>Para onde foi o dinheiro</h3><span class="sp"></span><div class="seg"><button class="${st.fc==='pizza'?'on':''}" data-act="fc" data-v="pizza">Pizza</button><button class="${st.fc==='coluna'?'on':''}" data-act="fc" data-v="coluna">Coluna</button></div></div><div style="margin-top:14px">${catChart}</div></section>
     <section class="panel"><h3>Meta de investimento</h3>
       <label class="mut sm-t" for="sInv" style="display:block;margin:12px 0 6px;font-weight:700">Quanto quero investir por mês (${CS()})</label>
-      <input id="sInv" type="text" inputmode="decimal" autocomplete="off" data-set="investGoal" value="${esc(s.investGoal||'')}" placeholder="Ex.: 500">
+      <input id="sInv" type="text" inputmode="decimal" autocomplete="off" data-set="${sk('investGoal')}" value="${esc(s[sk('investGoal')]||'')}" placeholder="Ex.: 500">
       ${ig?`<div class="row" style="margin-top:14px"><div class="bar sp"><i style="width:${pct(inv,ig)}%"></i></div><strong>${pct(inv,ig)}%</strong></div><p class="mut sm-t">${inv>=ig?'Meta do mês batida.':'Faltam '+brl(ig-inv)+' este mês.'}</p>`:''}
     </section>
   </div>
@@ -748,7 +759,7 @@ V.financas=()=>{
 
 const tripTarget=t=>num(t.target)||sum(t.costs||[],c=>c.amount);
 V.viagens=()=>{
-  const trips=all('trip').sort((a,b)=>(a.start||'9')<(b.start||'9')?-1:1);
+  const trips=tripsY().sort((a,b)=>(a.start||'9')<(b.start||'9')?-1:1);
   const t=st.trip&&items.get(st.trip);
   if(t)return tripDetail(t);
   return `<div class="top"><div><h2>Viagens</h2><p>Monte cada viagem, defina quanto precisa juntar e vá depositando na caixinha.</p></div><button data-act="newtrip">Nova viagem</button></div>
@@ -789,7 +800,7 @@ function tripDetail(t){
 }
 
 V.livros=()=>{
-  const s=S(),books=all('book'),rGoal=num(s.readGoal)||12;
+  const s=S(),books=all('book'),rGoal=num(s[sk('readGoal')])||12;
   const read=books.filter(b=>b.status==='read'),readY=read.filter(b=>(b.finished||'').startsWith(String(YEAR))).length;
   const spine=b=>{const h=hashc(b.title+b.author);return `<button class="spine" data-act="editbook" data-id="${b.id}" title="${esc(b.title)}${b.author?' — '+esc(b.author):''}" style="height:${130+h%60}px;width:${34+h%14}px;background:${PAL[h%PAL.length]}">${esc(b.title)}</button>`};
   const shelf=(k,l)=>{const bs=books.filter(b=>b.status===k);return `<div class="shelf"><div class="row"><h3>${l}</h3><span class="mut sm-t">${bs.length}</span></div><div class="books">${bs.map(spine).join('')||'<span class="mut sm-t" style="padding-bottom:14px">Prateleira vazia</span>'}</div></div>`};
@@ -797,7 +808,7 @@ V.livros=()=>{
   return `<div class="top"><div><h2>Estante</h2><p>Toque na lombada de um livro para editar, mudar de prateleira ou dar sua nota.</p></div><button data-act="newbook">Novo livro</button></div>
   <div class="kpis">
     <div class="panel kpi"><small>Lidos em ${YEAR}</small><b>${readY}<span> / ${rGoal}</span></b><div class="bar" style="margin-top:8px"><i style="width:${pct(readY,rGoal)}%"></i></div></div>
-    <div class="panel kpi"><label for="sRead"><small>Meta de leitura do ano</small></label><input id="sRead" type="number" min="1" data-set="readGoal" value="${esc(s.readGoal||12)}" style="margin-top:6px"></div>
+    <div class="panel kpi"><label for="sRead"><small>Meta de leitura do ano</small></label><input id="sRead" type="number" min="1" data-set="${sk('readGoal')}" value="${esc(s[sk('readGoal')]||12)}" style="margin-top:6px"></div>
     <div class="panel kpi"><small>Nota média</small><b>${avg}</b></div>
     <div class="panel kpi"><small>Ritmo</small><b>${(rGoal/12).toFixed(1)}</b><span>livros por mês para bater a meta</span></div>
   </div>
@@ -806,7 +817,7 @@ V.livros=()=>{
 };
 
 V.desejos=()=>{
-  const ws=all('wish').sort((a,b)=>(a.bought-b.bought)||(({alta:0,media:1,baixa:2})[a.prio]??1)-(({alta:0,media:1,baixa:2})[b.prio]??1));
+  const ws=wishesY().sort((a,b)=>(a.bought-b.bought)||(({alta:0,media:1,baixa:2})[a.prio]??1)-(({alta:0,media:1,baixa:2})[b.prio]??1));
   const tot=sum(ws,w=>w.price),got=sum(ws.filter(w=>w.bought),w=>w.price);
   const tx=all('txn'),ms={};tx.forEach(t=>{const k=(t.date||'').slice(0,7);if(!k)return;ms[k]=ms[k]||0;ms[k]+=t.type==='income'?num(t.amount):-num(t.amount)});
   const mv=Object.values(ms),avgLeft=mv.length?mv.reduce((a,b)=>a+b,0)/mv.length:0;
@@ -835,6 +846,7 @@ function render(){
   const a=document.activeElement;
   if(a&&$('#view').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='range'){pending=true;return}
   pending=false;
+  $('#anoB').textContent=YEAR;document.title='Planejamento '+YEAR;
   const G=groupOf(st.tab);lastSub[G[0]]=st.tab;
   const nav=GROUPS.map(g=>`<a href="#${lastSub[g[0]]||g[3][0][0]}" class="${g===G?'on':''}" ${g===G?'aria-current="page"':''}>${IC[g[2]]}<span>${g[1]}</span></a>`).join('');
   $('#nav').innerHTML=nav;$('#bnav').innerHTML=nav;
@@ -883,7 +895,7 @@ $('#ddel').addEventListener('click',e=>{const b=e.currentTarget;if(!b.classList.
 
 /* ---------- formulários ---------- */
 function goalForm(g){
-  g=g||{id:uid(),kind:'goal',subs:[],created:today()};
+  g=g||{id:uid(),kind:'goal',subs:[],created:today(),year:YEAR};
   openDlg({title:items.has(g.id)?'Editar objetivo':'Novo objetivo',f:[
     {k:'title',l:'Objetivo final',v:g.title,req:1,ph:'Ex.: Correr minha primeira meia maratona'},
     {k:'desc',l:'Descrição e por que ele importa',t:'textarea',v:g.desc},
@@ -917,6 +929,14 @@ function temasDlg(){
   openDlg({title:'Estilo do site',f:[],noSave:1,extra:`<p class="mut" style="margin:0">Escolha a cor principal. O estilo continua o mesmo.</p><div class="temas">${TEMAS.map(([k,l,a,b,c])=>`<button type="button" class="tema ${k===cur?'on':''}" data-act="tema" data-v="${k}"><i style="background:linear-gradient(135deg,${a} 0 40%,${b} 40% 72%,${c} 72%)"></i>${l}</button>`).join('')}</div>
   <h3 style="font-size:20px;margin-top:6px">Moeda</h3><div class="seg" style="align-self:start">${Object.entries(MOEDAS).map(([k,m])=>`<button type="button" class="moeda ${k===CUR?'on':''}" data-act="moeda" data-v="${k}">${m[2]}</button>`).join('')}</div>
   <h3 style="font-size:20px;margin-top:6px">Fonte</h3><div class="fontes">${FONTES.map(([k,l,d,b,fs,fw])=>`<button type="button" class="fonte ${k===curF?'on':''}" data-act="fonte" data-v="${k}"><span style='font-family:${d};font-style:${fs};font-weight:${fw}'>Seu ano, ${YEAR}</span><small style='font-family:${b}'>${l} · texto do dia a dia</small></button>`).join('')}</div>`});
+}
+function anosDisp(){
+  const ys=new Set([2027,anoPadrao(),anoPadrao()+1,YEAR]);
+  items.forEach(i=>{if(i.year)ys.add(+i.year);const d=i.date||i.start||i.deadline||i.finished;if(d&&/^\d{4}/.test(d))ys.add(+d.slice(0,4))});
+  return [...ys].filter(y=>y>=2027&&y<=anoPadrao()+1).sort();
+}
+function anoDlg(){
+  openDlg({title:'Qual ano você quer ver?',f:[],noSave:1,extra:`<p class="mut" style="margin:0">Objetivos, desejos, viagens, potes, pixels e retrospectiva mostram o ano escolhido. Livros, fotos e o diário continuam os mesmos.</p><div class="temas">${anosDisp().map(y=>`<button type="button" class="tema ${y===YEAR?'on':''}" data-act="setano" data-v="${y}"><b style="font-family:var(--fd);font-style:var(--fs);font-size:30px">${y}</b>${y===anoPadrao()?'<small class="mut">ano atual</small>':''}</button>`).join('')}</div>`});
 }
 function backupDlg(){
   const lb=S().lastBackup;
@@ -968,7 +988,7 @@ function txForm(t){
     save:v=>{if(!num(v.amount)||!v.date)return flash('Coloque um valor e uma data');save({...t,...v,amount:num(v.amount),cat:v.cat||({expense:'Outros',income:'Salário',invest:'Investimento'})[v.type]});const m=v.date.slice(0,7);if(st.tab==='financas'&&m!==st.fm){st.fm=m;render()}flash('Lançamento salvo')},del:items.has(t.id)?()=>del(t.id):null});
 }
 function tripForm(t){
-  t=t||{id:uid(),kind:'trip',contrib:[],costs:[],acts:[]};
+  t=t||{id:uid(),kind:'trip',contrib:[],costs:[],acts:[],year:YEAR};
   openDlg({title:items.has(t.id)?'Editar viagem':'Nova viagem',f:[
     {k:'name',l:'Nome da viagem',v:t.name,req:1,ph:'Ex.: Férias de julho'},
     {k:'dest',l:'Destino',v:t.dest,ph:'Ex.: Lisboa e Porto'},
@@ -987,7 +1007,7 @@ function bookForm(b){
     save:v=>{if(!v.title)return;if(v.status==='read'&&!v.finished)v.finished=today();save({...b,...v,rating:num(v.rating)})},del:items.has(b.id)?()=>del(b.id):null});
 }
 function wishForm(w){
-  w=w||{id:uid(),kind:'wish',prio:'media',bought:false};
+  w=w||{id:uid(),kind:'wish',prio:'media',bought:false,year:YEAR};
   openDlg({title:items.has(w.id)?'Editar desejo':'Novo desejo',f:[
     {k:'name',l:'O que eu quero',v:w.name,req:1},{k:'price',l:'Preço ('+CS()+')',t:'number',v:w.price},
     {k:'prio',l:'Prioridade',t:'select',v:w.prio,o:[['alta','Alta'],['media','Média'],['baixa','Pode esperar']]},
@@ -1045,6 +1065,8 @@ document.addEventListener('click',e=>{
     case 'bigimg':return imgView(v);
     case 'backup':return backupDlg();
     case 'temas':return temasDlg();
+    case 'ano':return anoDlg();
+    case 'setano':{YEAR=+v;closeDlg();st.hp={};return render()}
     case 'moeda':{CUR=MOEDAS[v]?v:'EUR';setS('moeda',CUR);document.querySelectorAll('.moeda').forEach(b=>b.classList.toggle('on',b.dataset.v===CUR));return}
     case 'fonte':{applyFonte(v);setS('fonte',v);document.querySelectorAll('.fonte').forEach(b=>b.classList.toggle('on',b.dataset.v===v));return}
     case 'tema':{applyTema(v);setS('tema',v);document.querySelectorAll('.tema').forEach(b=>b.classList.toggle('on',b.dataset.v===v));return}
