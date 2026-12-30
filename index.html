@@ -1077,6 +1077,7 @@ document.addEventListener('click',e=>{
     case 'levar':return levar(el);
     case 'sincagora':return sincroniza();
     case 'sair':return sair();
+    case 'convidar':return convidar(el);
     case 'temas':return temasDlg();
     case 'ano':return anoDlg();
     case 'setano':{YEAR=+v;closeDlg();st.hp={};return render()}
@@ -1202,18 +1203,61 @@ function resumo(r){
 async function sincroniza(){
   if(!ligado())return;
   clearTimeout(syncT);
+  if(navigator.onLine)marcaDia().catch(()=>{});
   if(!navigator.onLine)return estado('Sem internet. Salvo neste navegador');
   try{estado('Sincronizando…');estado(resumo(await sync.correr()))}
   catch(e){console.warn('sync',e);estado('Salvo neste navegador. Vou tentar sincronizar de novo')}
 }
+/* convites: as regras correm no servidor; aqui só se guarda o código até haver login */
+let avisoConvite='';
+const convitePend=()=>{try{return localStorage.getItem('planee-convite')||''}catch(e){return ''}};
+const RESP={ok:'Convite aceito! Você ganhou 14 dias.',ja_convidado:'Você já tinha aceitado um convite antes.',proprio_convite:'Este é o seu próprio convite. Mande o link a um amigo.',codigo_invalido:'Este link de convite não é válido.',conta_antiga:'Convites só valem nos primeiros 7 dias da conta.',limite_do_amigo:'Quem convidou você já usou os 3 convites deste ano.'};
+function lerConvite(){
+  const u=new URL(location.href),c=(u.searchParams.get('convite')||'').trim().toLowerCase();
+  if(!u.searchParams.has('convite'))return false;
+  u.searchParams.delete('convite');history.replaceState(null,'',u.pathname+u.search+u.hash);
+  if(!/^[0-9a-f]{8}$/.test(c))return false;
+  try{localStorage.setItem('planee-convite',c)}catch(e){}
+  return true;
+}
+async function aceitaConvite(){
+  const c=convitePend();if(!c||!sessao)return;
+  const {data,error}=await sb.rpc('aceitar_convite',{codigo:c});
+  if(error||!RESP[data])return console.warn('convite',error||data); // fica guardado para tentar de novo
+  try{localStorage.removeItem('planee-convite')}catch(e){}
+  avisoConvite=RESP[data];
+}
+let diaMarcado='';
+async function marcaDia(){
+  if(!sessao)return;const k=sessao.user.id+today();if(diaMarcado===k)return;
+  const {error}=await sb.rpc('marcar_dia');if(!error)diaMarcado=k;
+}
+async function mostraConvites(){
+  const {data,error}=await sb.rpc('meu_estado'),e=document.getElementById('convites');if(!e)return;
+  if(error||!data){e.textContent='Não consegui carregar os convites agora.';return}
+  const cheio=data.convites_ano>=3,ate=data.teste_ate&&new Date(data.teste_ate)>new Date()?`<br>Os seus 14 dias de convite vão até ${esc(fmtD(ymd(new Date(data.teste_ate))))}.`:'';
+  e.innerHTML=`<p class="mut sm-t" style="margin:0 0 10px">O amigo ganha 14 dias. Você ganha 7 quando ele usar o site em 3 dias diferentes. Por agora tudo no site é grátis: os dias ficam guardados na sua conta.</p>
+    <p style="margin:0 0 10px"><strong>${data.convites_ano} de 3</strong> convites usados este ano · <strong>${data.dias_ganhos_ano}</strong> dias ganhos${ate}</p>
+    ${cheio?'<p class="mut sm-t" style="margin:0">Você já usou os convites deste ano. No próximo ano tem mais 3.</p>':`<button type="button" class="ghost" data-act="convidar" data-v="${esc(data.codigo)}" style="width:100%">${navigator.share?'Enviar convite':'Copiar link do convite'}</button>`}`;
+}
+async function convidar(btn){
+  const url=location.origin+location.pathname+'?convite='+btn.dataset.v;
+  try{
+    if(navigator.share)return await navigator.share({title:'Planejamento',text:'Vem planejar o ano comigo:',url});
+    await navigator.clipboard.writeText(url);btn.textContent='Link copiado';
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    const i=document.createElement('input');i.readOnly=true;i.value=url;i.setAttribute('aria-label','Link do convite');btn.replaceWith(i);i.select();
+  }
+}
 const meus=()=>[...items.values()].filter(i=>i.kind!=='settings').length;
 function contaDlg(){
   if(mode!=='idb'||!window.PlaneeSync)return openDlg({title:'Conta',f:[],noSave:1,extra:'<p class="mut" style="margin:0">Este navegador não permite guardar dados (talvez seja uma aba anônima). Abra o site numa aba normal para entrar na sua conta.</p>'});
-  if(!sessao)return openDlg({title:'Entrar na sua conta',f:[],noSave:1,extra:`<p class="mut" style="margin:0">A conta é opcional e grátis. Com ela, o seu planejamento aparece no celular e no computador. Sem ela, tudo continua a funcionar só neste navegador.</p><button type="button" data-act="entrar">Entrar com o Google</button><div id="contaEst" class="mut sm-t" role="status"></div>`});
-  const mail=esc(sessao.user.email||'');
-  if(ligado())return openDlg({title:'Sua conta',f:[],noSave:1,extra:`<p style="margin:0"><strong>${mail}</strong></p><div id="contaEst" class="mut sm-t" role="status">${esc(estSync)}</div><button type="button" data-act="sincagora">Sincronizar agora</button><button type="button" class="ghost" data-act="sair">Sair da conta</button><p class="mut sm-t" style="margin:0">Ao sair, os dados continuam neste navegador. Num computador partilhado, lembre-se disso.</p>`});
+  if(!sessao)return openDlg({title:'Entrar na sua conta',f:[],noSave:1,extra:`${convitePend()?'<p style="margin:0"><strong>Um amigo convidou você.</strong> Entre com o Google para aceitar e ganhar 14 dias.</p>':''}<p class="mut" style="margin:0">A conta é opcional e grátis. Com ela, o seu planejamento aparece no celular e no computador. Sem ela, tudo continua a funcionar só neste navegador.</p><button type="button" data-act="entrar">Entrar com o Google</button><div id="contaEst" class="mut sm-t" role="status"></div>`});
+  const mail=esc(sessao.user.email||''),av=avisoConvite?`<p style="margin:0" role="status"><strong>${esc(avisoConvite)}</strong></p>`:'';avisoConvite='';
+  if(ligado()){openDlg({title:'Sua conta',f:[],noSave:1,extra:`${av}<p style="margin:0"><strong>${mail}</strong></p><div id="contaEst" class="mut sm-t" role="status">${esc(estSync)}</div><button type="button" data-act="sincagora">Sincronizar agora</button><h3 style="font-size:20px;margin-top:6px">Convidar amigos</h3><div id="convites" class="mut sm-t">Carregando…</div><button type="button" class="ghost" data-act="sair">Sair da conta</button><p class="mut sm-t" style="margin:0">Ao sair, os dados continuam neste navegador. Num computador partilhado, lembre-se disso.</p>`});return void mostraConvites()}
   const outra=sync&&sync.uid(),n=meus();
-  openDlg({title:'Levar os meus dados para a conta',f:[],noSave:1,extra:`<p style="margin:0">Você entrou como <strong>${mail}</strong>.</p>
+  openDlg({title:'Levar os meus dados para a conta',f:[],noSave:1,extra:`${av}<p style="margin:0">Você entrou como <strong>${mail}</strong>.</p>
     ${outra?'<p style="margin:0"><strong>Atenção:</strong> os dados deste navegador estavam ligados a outra conta. Só continue se forem seus.</p>':''}
     <p class="mut" style="margin:0">Este navegador tem ${n} ${n===1?'item':'itens'}. Primeiro baixo um backup para o seu aparelho e depois junto tudo com o que já estiver na conta. Nada é apagado daqui.</p>
     <button type="button" data-act="levar">Levar os meus dados para a conta</button><div id="contaEst" class="mut sm-t" role="status"></div><button type="button" class="ghost" data-act="sair">Agora não, sair da conta</button>`});
@@ -1243,20 +1287,22 @@ async function sair(){
 }
 async function iniciaConta(){
   if(!window.PlaneeSync||mode!=='idb')return;
+  const convidado=lerConvite();
   const q=new URLSearchParams(location.search),volta=q.has('code')||q.has('error');
   let tem=false;try{tem=!!localStorage.getItem('planee-auth')}catch(e){}
-  if(!volta&&!tem)return;
+  if(!volta&&!tem){if(convidado)contaDlg();return}
   try{
     await ligaSb();
     sessao=(await sb.auth.getSession()).data.session;
     sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'&&sessao){sessao=null;estado('Você saiu da conta. Salvo neste navegador')}else if(s)sessao=s});
     if(volta)history.replaceState(null,'',location.pathname+location.hash);
-    if(!sessao)return volta?estado('O login não foi concluído. Tente de novo'):estado('');
+    if(!sessao){estado(volta?'O login não foi concluído. Tente de novo':'');if(convidado)contaDlg();return}
     estado('');
-    if(ligado())return sincroniza();
+    try{await aceitaConvite();await marcaDia()}catch(e){console.warn('convite',e)}
+    if(ligado()){if(avisoConvite)contaDlg();return void sincroniza()}
     // navegador sem dados: liga logo. Com dados, a pessoa é que decide.
-    if(!meus()&&!sync.uid())return void await juntaConta();
-    if(volta)contaDlg();
+    if(!meus()&&!sync.uid()){await juntaConta();if(avisoConvite)contaDlg();return}
+    if(volta||avisoConvite)contaDlg();
   }catch(e){console.warn('conta',e);estado('Sem ligação à conta. Salvo neste navegador')}
 }
 addEventListener('online',()=>sessao?sincroniza():iniciaConta());
