@@ -85,7 +85,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(var(--gr),.96);box-shado
   #bnav a.on{color:var(--pink);background:rgba(var(--ar),.12)}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 }
-@media(max-width:430px){.brand{font-size:19px}.tools button{padding:0 12px}.hin{gap:8px}}
+@media(max-width:430px){.brand{font-size:16px}.tools{gap:5px}.tools button{padding:0 9px;font-size:13px}.hin{gap:6px;padding-inline:12px}}
+@media(max-width:379px){.brand{font-size:14.5px}.tools{gap:4px}.tools button{padding:0 7px}}
 main{max-width:1240px;margin:0 auto;padding:28px 16px 60px}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:22px}
 .top p{margin:8px 0 0;color:var(--mut);max-width:60ch}
@@ -314,14 +315,15 @@ span.pxc:hover{outline:0}
 <header><div class="hin">
 <div class="brand">Planejamento <button class="yearbtn" data-act="ano" aria-label="Trocar de ano"><b id="anoB">2027</b><span aria-hidden="true">▾</span></button></div>
 <nav id="nav" aria-label="Seções"></nav>
-<div class="tools"><span id="mode">Carregando seus dados…</span><button class="ghost sm" data-act="temas">Estilo</button><button class="ghost sm" data-act="backup">Backup</button></div>
+<div class="tools"><span id="mode" role="status">Carregando seus dados…</span><button class="ghost sm" data-act="conta" id="contaB">Entrar</button><button class="ghost sm" data-act="temas">Estilo</button><button class="ghost sm" data-act="backup">Backup</button></div>
 </div></header>
 <nav id="bnav" aria-label="Seções"></nav>
 <main id="view"><div class="panel empty-s"><h3>Carregando seu ano…</h3>Só um segundo.</div></main>
-<footer>Seus dados ficam salvos só neste navegador. Use o botão Backup para guardar uma cópia ou levar para outro aparelho.</footer>
+<footer id="rodape">Seus dados ficam salvos só neste navegador. Use o botão Backup para guardar uma cópia ou levar para outro aparelho.</footer>
 <input type="file" id="proofIn" accept="image/*" multiple hidden>
 <dialog id="dlg"><form id="dform"><h3 id="dtitle"></h3><div id="dbody" style="display:grid;gap:14px"></div>
 <div class="dact"><button type="button" id="ddel" class="ghost">Excluir</button><span></span><button type="button" id="dcancel" class="ghost">Cancelar</button><button id="dok">Salvar</button></div></form></dialog>
+<script src="sync.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -396,14 +398,16 @@ const clean=o=>JSON.parse(JSON.stringify(o));
 const openIdb=()=>new Promise((res,rej)=>{const r=indexedDB.open('plan2027',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('blobs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idbx=(store,m,fn)=>new Promise((res,rej)=>{const t=idb.transaction(store,m),r=fn(t.objectStore(store));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
 function persistLocal(){try{localStorage.setItem('plan2027',JSON.stringify([...items.values()]))}catch(e){flash('Sem espaço para salvar')}}
+const carimbo=window.PlaneeSync?PlaneeSync.carimbo:()=>new Date().toISOString();
 function save(it){
+  it={...it,_m:carimbo((items.get(it.id)||it)._m)};
   items.set(it.id,it);render();
-  if(mode==='idb')idbx('items','readwrite',s=>s.put(clean(it))).catch(e=>flash('Não consegui salvar: '+(e&&e.message||e)));
+  if(mode==='idb')idbx('items','readwrite',s=>s.put(clean(it))).then(agendaSync).catch(e=>flash('Não consegui salvar: '+(e&&e.message||e)));
   else persistLocal();
 }
 function del(id){
-  items.delete(id);render();
-  if(mode==='idb')idbx('items','readwrite',s=>s.delete(id)).catch(e=>flash('Não consegui excluir: '+(e&&e.message||e)));
+  const era=items.get(id);items.delete(id);render();
+  if(mode==='idb')(sync?sync.apagado(era).catch(()=>{}):Promise.resolve()).then(()=>idbx('items','readwrite',s=>s.delete(id))).then(agendaSync).catch(e=>flash('Não consegui excluir: '+(e&&e.message||e)));
   else persistLocal();
 }
 async function putBlob(blob){
@@ -940,10 +944,10 @@ function anoDlg(){
 }
 function backupDlg(){
   const lb=S().lastBackup;
-  openDlg({title:'Backup dos seus dados',f:[],noSave:1,extra:`<p class="mut" style="margin:0">Tudo fica salvo só neste navegador. Baixe um arquivo de backup de vez em quando e guarde no Drive ou no celular. Para usar em outro aparelho, abra o site lá e importe o arquivo.</p>
+  openDlg({title:'Backup dos seus dados',f:[],noSave:1,extra:`<p class="mut" style="margin:0">${sync&&sync.uid()?'Tudo fica salvo neste navegador e na sua conta.':'Tudo fica salvo só neste navegador.'} Baixe um arquivo de backup de vez em quando e guarde no Drive ou no celular. Para usar em outro aparelho, abra o site lá e importe o arquivo.</p>
     <p style="margin:0"><strong>Último backup:</strong> ${lb?fmtD(lb):'nunca'}</p>
     <button type="button" data-act="bkexp">Baixar backup agora</button>
-    <label class="drop" style="padding:18px">Importar um arquivo de backup<input type="file" id="bkimp" accept="application/json,.json"><div id="bkst" class="mut sm-t" style="margin-top:6px">Isso substitui tudo o que está neste navegador.</div></label>`});
+    <label class="drop" style="padding:18px">Importar um arquivo de backup<input type="file" id="bkimp" accept="application/json,.json"><div id="bkst" class="mut sm-t" style="margin-top:6px">${sync&&sync.uid()?'Os itens do backup passam a valer, e o resto que está na sua conta continua lá.':'Isso substitui tudo o que está neste navegador.'}</div></label>`});
 }
 const b2d=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>j(f.error);f.readAsDataURL(b)});
 const d2b=d=>{const[h,b64]=d.split(',');const mime=(h.match(/:(.*?);/)||[])[1]||'image/jpeg';const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:mime})};
@@ -956,8 +960,8 @@ async function exportBk(btn){
     const data={app:'planejamento-2027',v:1,at:new Date().toISOString(),items:[...items.values()],blobs:bl};
     const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
     const a=document.createElement('a');a.href=u;a.download='planejamento-2027-backup-'+today()+'.json';document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(u),10000);btn.textContent='Backup baixado';
-  }catch(e){btn.textContent='Não consegui gerar o backup'}
+    setTimeout(()=>URL.revokeObjectURL(u),10000);btn.textContent='Backup baixado';return true;
+  }catch(e){btn.textContent='Não consegui gerar o backup';return false}
 }
 async function importBk(data){
   if(!data||data.app!=='planejamento-2027'||!Array.isArray(data.items))throw new Error('Esse arquivo não é um backup deste site.');
@@ -965,11 +969,15 @@ async function importBk(data){
     await idbx('items','readwrite',s=>s.clear());await idbx('blobs','readwrite',s=>s.clear());
     burl.forEach(u=>URL.revokeObjectURL(u));burl.clear();
     for(const b of data.blobs||[]){const blob=d2b(b.data);await idbx('blobs','readwrite',s=>s.put({id:b.id,blob}));burl.set(b.id,URL.createObjectURL(blob))}
+    // com conta ligada, o backup conta como a alteração mais recente e junta-se ao que está na nuvem
+    if(sync&&sync.uid())data.items=data.items.map(i=>{const a=(items.get(i.id)||{})._m||'',b=i._m||'';return {...i,_m:carimbo(a>b?a:b)}});
     await idbx('items','readwrite',s=>{data.items.forEach(i=>s.put(i))});
   }
   items.clear();data.items.forEach(i=>items.set(i.id,i));if(mode!=='idb')persistLocal();
-  applyTema(S().tema||'vinho');applyFonte(S().fonte||'classica');CUR=MOEDAS[S().moeda]?S().moeda:'EUR';bgKey=null;render();
+  aplicaEstilo();bgKey=null;render();
+  if(sync){await sync.importado();agendaSync()}
 }
+function aplicaEstilo(){applyTema(S().tema||'vinho');applyFonte(S().fonte||'classica');CUR=MOEDAS[S().moeda]?S().moeda:'EUR'}
 function stampGoal(g){if(gDone(g)){if(!g.doneAt)g.doneAt=today()}else delete g.doneAt;return g}
 function evForm(e,date){
   e=e||{id:uid(),kind:'event',date};
@@ -1064,6 +1072,11 @@ document.addEventListener('click',e=>{
     case 'viewproof':return proofView(g,i,+el.dataset.k);
     case 'bigimg':return imgView(v);
     case 'backup':return backupDlg();
+    case 'conta':return contaDlg();
+    case 'entrar':return entrar(el);
+    case 'levar':return levar(el);
+    case 'sincagora':return sincroniza();
+    case 'sair':return sair();
     case 'temas':return temasDlg();
     case 'ano':return anoDlg();
     case 'setano':{YEAR=+v;closeDlg();st.hp={};return render()}
@@ -1115,16 +1128,17 @@ async function upload(files){
 }
 
 /* ---------- diário ---------- */
-let dTimer=null;
+let dTimer=null,dSujo=false;
 const diaryItem=()=>clean(items.get('d-'+st.dd)||{id:'d-'+st.dd,kind:'diary',date:st.dd,mood:0,text:'',grat:[]});
 function flushDiary(){
   clearTimeout(dTimer);dTimer=null;
+  if(!dSujo)return;dSujo=false; // sem isto, um campo aberto e não mexido apagava o que chegou de outro aparelho
   const tx=document.getElementById('dText');if(!tx||st.tab!=='diario')return;
   const e=diaryItem(),nt=tx.value,ng=[0,1,2].map(i=>(document.getElementById('g'+i)||{}).value||'');
   if(e.text===nt&&JSON.stringify(e.grat||[])===JSON.stringify(ng))return;
   e.text=nt;e.grat=ng;e.updated=new Date().toISOString();save(e);
 }
-document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('dfield')){clearTimeout(dTimer);dTimer=setTimeout(flushDiary,700)}});
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('dfield')){dSujo=true;clearTimeout(dTimer);dTimer=setTimeout(flushDiary,700)}});
 document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('dfield'))flushDiary()},true);
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 let turning=false;
@@ -1142,6 +1156,113 @@ document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest
 document.addEventListener('touchend',e=>{if(!tx0)return;const dx=e.changedTouches[0].clientX-tx0[0],dy=e.changedTouches[0].clientY-tx0[1];tx0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1)},{passive:true});
 document.addEventListener('keydown',e=>{if(st.tab!=='diario'||dlg.open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')turn(1);if(e.key==='ArrowLeft')turn(-1)});
 
+/* ---------- conta e sincronização (opcional) ---------- */
+// A chave "publishable" é pública por natureza: quem protege os dados são as regras da base de dados.
+const SB_URL='https://gkhlocxtcxzwqbowexxm.supabase.co',SB_KEY='sb_publishable_XJ8JL-OeMLb6SkDUQlFpMw_TScEX3tc';
+var sync=null,sb=null,sessao=null,syncT=null,estSync='';
+const kvDb=()=>new Promise((res,rej)=>{const r=indexedDB.open('planee-sync',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('tumbas',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const carregaLib=()=>window.supabase?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/supabase-2.121.0.js';s.onload=res;s.onerror=()=>{s.remove();rej(new Error('Sem ligação à internet'))};document.head.append(s)});
+async function ligaSb(){
+  if(sb)return;
+  await carregaLib();
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',storageKey:'planee-auth'}});
+  const db=await kvDb(),tx=(st,m,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,m),r=fn(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)});
+  const s=PlaneeSync.criarSync({sb,items,
+    kv:{get:k=>tx('kv','readonly',o=>o.get(k)),set:(k,v)=>tx('kv','readwrite',o=>o.put(v,k))},
+    tumbas:{todas:()=>tx('tumbas','readonly',o=>o.getAll()),por:t=>tx('tumbas','readwrite',o=>o.put(t)),tirar:id=>tx('tumbas','readwrite',o=>o.delete(id))},
+    gravar:async i=>{await idbx('items','readwrite',o=>o.put(clean(i)));items.set(i.id,i)},
+    apagar:async id=>{await idbx('items','readwrite',o=>o.delete(id));items.delete(id)},
+    fotos:{tem:id=>burl.has(id),ler:async id=>((await idbx('blobs','readonly',o=>o.get(id)))||{}).blob,
+      gravar:async(id,blob)=>{await idbx('blobs','readwrite',o=>o.put({id,blob}));burl.set(id,URL.createObjectURL(blob))},
+      apagar:async id=>delBlob(id)},
+    comprimir:paraNuvem,aoMudar:()=>{aplicaEstilo();render()}});
+  await s.iniciar();sync=s;
+}
+// A cópia na nuvem fica em ~300 KB; a original continua neste aparelho.
+async function paraNuvem(b){
+  let c=b;
+  for(const m of [1600,1200,900,640]){if(c.size<=300*1024&&/^image\/(jpeg|png|webp)$/.test(c.type))return c;c=await shrink(b,m)}
+  return c;
+}
+function estado(t){
+  estSync=t;const on=sessao&&sync&&sync.uid()===sessao.user.id;
+  $('#contaB').textContent=sessao?'Conta':'Entrar';
+  $('#rodape').textContent=on?'Seus dados ficam salvos neste navegador e na sua conta. O botão Backup continua a guardar uma cópia só sua.':'Seus dados ficam salvos só neste navegador. Use o botão Backup para guardar uma cópia ou levar para outro aparelho.';
+  if(t)flash(t);
+  const e=document.getElementById('contaEst');if(e)e.textContent=t;
+}
+const ligado=()=>!!(sync&&sessao&&sync.uid()===sessao.user.id);
+function agendaSync(){if(!ligado())return;clearTimeout(syncT);syncT=setTimeout(sincroniza,2500)}
+function resumo(r){
+  if(!r)return '';
+  if(r.fotosFora)return 'Sincronizado. '+r.fotosFora+(r.fotosFora===1?' foto ficou':' fotos ficaram')+' só neste aparelho (limite de 50 na conta)';
+  if(r.recusados)return 'Sincronizado, menos '+r.recusados+(r.recusados===1?' item grande demais':' itens grandes demais');
+  return 'Sincronizado com a sua conta';
+}
+async function sincroniza(){
+  if(!ligado())return;
+  clearTimeout(syncT);
+  if(!navigator.onLine)return estado('Sem internet. Salvo neste navegador');
+  try{estado('Sincronizando…');estado(resumo(await sync.correr()))}
+  catch(e){console.warn('sync',e);estado('Salvo neste navegador. Vou tentar sincronizar de novo')}
+}
+const meus=()=>[...items.values()].filter(i=>i.kind!=='settings').length;
+function contaDlg(){
+  if(mode!=='idb'||!window.PlaneeSync)return openDlg({title:'Conta',f:[],noSave:1,extra:'<p class="mut" style="margin:0">Este navegador não permite guardar dados (talvez seja uma aba anônima). Abra o site numa aba normal para entrar na sua conta.</p>'});
+  if(!sessao)return openDlg({title:'Entrar na sua conta',f:[],noSave:1,extra:`<p class="mut" style="margin:0">A conta é opcional e grátis. Com ela, o seu planejamento aparece no celular e no computador. Sem ela, tudo continua a funcionar só neste navegador.</p><button type="button" data-act="entrar">Entrar com o Google</button><div id="contaEst" class="mut sm-t" role="status"></div>`});
+  const mail=esc(sessao.user.email||'');
+  if(ligado())return openDlg({title:'Sua conta',f:[],noSave:1,extra:`<p style="margin:0"><strong>${mail}</strong></p><div id="contaEst" class="mut sm-t" role="status">${esc(estSync)}</div><button type="button" data-act="sincagora">Sincronizar agora</button><button type="button" class="ghost" data-act="sair">Sair da conta</button><p class="mut sm-t" style="margin:0">Ao sair, os dados continuam neste navegador. Num computador partilhado, lembre-se disso.</p>`});
+  const outra=sync&&sync.uid(),n=meus();
+  openDlg({title:'Levar os meus dados para a conta',f:[],noSave:1,extra:`<p style="margin:0">Você entrou como <strong>${mail}</strong>.</p>
+    ${outra?'<p style="margin:0"><strong>Atenção:</strong> os dados deste navegador estavam ligados a outra conta. Só continue se forem seus.</p>':''}
+    <p class="mut" style="margin:0">Este navegador tem ${n} ${n===1?'item':'itens'}. Primeiro baixo um backup para o seu aparelho e depois junto tudo com o que já estiver na conta. Nada é apagado daqui.</p>
+    <button type="button" data-act="levar">Levar os meus dados para a conta</button><div id="contaEst" class="mut sm-t" role="status"></div><button type="button" class="ghost" data-act="sair">Agora não, sair da conta</button>`});
+}
+async function entrar(btn){
+  btn.disabled=true;estado('Abrindo o Google…');
+  try{
+    await ligaSb();
+    const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+    if(error)throw error;
+  }catch(e){btn.disabled=false;estado('Não consegui abrir o login. Veja a internet e tente de novo')}
+}
+async function juntaConta(){
+  estado('Juntando os seus dados…');
+  try{estado(resumo(await sync.ligar(sessao.user.id)));return true}
+  catch(e){console.warn('ligar',e);estado('Não consegui terminar. Os seus dados continuam aqui; tente de novo');return false}
+}
+async function levar(btn){
+  btn.disabled=true;
+  if(!await exportBk(btn)){btn.disabled=false;return estado('Sem o backup não continuo. Tente de novo')}
+  if(await juntaConta())contaDlg();else{btn.disabled=false;btn.textContent='Tentar de novo'}
+}
+async function sair(){
+  clearTimeout(syncT);
+  try{await sb.auth.signOut({scope:'local'})}catch(e){}
+  sessao=null;closeDlg();estado('Salvo neste navegador');
+}
+async function iniciaConta(){
+  if(!window.PlaneeSync||mode!=='idb')return;
+  const q=new URLSearchParams(location.search),volta=q.has('code')||q.has('error');
+  let tem=false;try{tem=!!localStorage.getItem('planee-auth')}catch(e){}
+  if(!volta&&!tem)return;
+  try{
+    await ligaSb();
+    sessao=(await sb.auth.getSession()).data.session;
+    sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'&&sessao){sessao=null;estado('Você saiu da conta. Salvo neste navegador')}else if(s)sessao=s});
+    if(volta)history.replaceState(null,'',location.pathname+location.hash);
+    if(!sessao)return volta?estado('O login não foi concluído. Tente de novo'):estado('');
+    estado('');
+    if(ligado())return sincroniza();
+    // navegador sem dados: liga logo. Com dados, a pessoa é que decide.
+    if(!meus()&&!sync.uid())return void await juntaConta();
+    if(volta)contaDlg();
+  }catch(e){console.warn('conta',e);estado('Sem ligação à conta. Salvo neste navegador')}
+}
+addEventListener('online',()=>sessao?sincroniza():iniciaConta());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDiary();sincroniza()});
+setInterval(()=>{if(!document.hidden)sincroniza()},120000);
+
 /* ---------- inicialização ---------- */
 function useLocal(){
   mode='local';
@@ -1158,7 +1279,7 @@ function useLocal(){
     (bls||[]).forEach(b=>burl.set(b.id,URL.createObjectURL(b.blob)));
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
     applyFonte(S().fonte||'classica');CUR=MOEDAS[S().moeda]?S().moeda:'EUR';applyTema(S().tema||(()=>{try{return localStorage.getItem('plan2027-tema')}catch(e){return null}})()||'vinho');
-    flash('Salvo neste navegador');loaded=true;route();
+    flash('Salvo neste navegador');loaded=true;route();iniciaConta();
   }catch(e){if(!loaded)useLocal()}
 })();
 }
