@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planejamento 2027</title>
 <meta name="description" content="Planejador pessoal do ano com vision board, potes de hábitos, finanças, viagens, livros e retrospectiva.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Planner 2027">
+<meta name="theme-color" content="#1c0511">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Manrope:wght@400;500;600;700;800&family=Bodoni+Moda:ital,wght@0,700;1,700&family=Jost:wght@400;500;600;700&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Montserrat:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -49,13 +55,37 @@ button.x:hover{color:var(--pink)}
 @media(prefers-reduced-motion:reduce){#bg .track{animation:none}}
 header,main,footer{position:relative;z-index:1}
 header{position:sticky;top:0;z-index:50;background:rgba(var(--gr),.96);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.hin{max-width:1240px;margin:0 auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.hin{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px 24px}
 .brand{font-family:var(--fd);font-style:var(--fs);font-weight:var(--fw);font-size:24px;white-space:nowrap}
 .brand b{color:var(--pink)}
-#mode{font-size:13px;color:var(--mut);margin-left:auto}
-nav{display:flex;gap:4px;overflow-x:auto;width:100%;scrollbar-width:none}
-nav a{flex:none;color:var(--mut);text-decoration:none;font-weight:700;font-size:15px;padding:12px 14px;border-bottom:3px solid transparent}
-nav a.on{color:var(--ink);border-color:var(--pink)}
+#mode{font-size:13px;color:var(--mut)}
+.tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+#nav{display:flex;gap:4px;margin:0 auto}
+#nav a,#bnav a{display:flex;align-items:center;gap:8px;color:var(--mut);text-decoration:none;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px}
+#nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+#nav a.on{color:var(--on);background:var(--pink)}
+#nav svg,#bnav svg{width:20px;height:20px;flex:none}
+#bnav{display:none}
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-8px 0 22px;padding:4px 0}
+.subnav a{flex:none;text-decoration:none;color:var(--mut);font-weight:700;font-size:15px;padding:9px 18px;border-radius:999px;border:1px solid var(--line)}
+.subnav a.on{color:var(--ink);border-color:var(--ink);background:rgba(255,255,255,.08)}
+.hoje{margin-bottom:16px}
+.hoje ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.hoje li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:10px;align-items:center}
+@media(max-width:560px){.hoje li{grid-template-columns:minmax(0,1fr)}}
+.hoje .marks button{min-height:40px}
+.qm{display:flex;gap:6px;flex-wrap:wrap}
+.qm button{min-height:40px;padding:0 12px;font-size:14px;background:rgba(255,255,255,.07);color:var(--ink);border:2px solid transparent;display:flex;align-items:center;gap:6px}
+.qm button i{width:12px;height:12px;border-radius:4px}
+.qm button.on{border-color:var(--ink)}
+@media(max-width:860px){
+  #nav,#mode{display:none}
+  #bnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(var(--gr),.97);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  #bnav a{flex-direction:column;gap:3px;font-size:12px;padding:6px 0;border-radius:14px;justify-content:center}
+  #bnav a.on{color:var(--pink);background:rgba(var(--ar),.12)}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:430px){.brand{font-size:19px}.tools button{padding:0 12px}.hin{gap:8px}}
 main{max-width:1240px;margin:0 auto;padding:28px 16px 60px}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:22px}
 .top p{margin:8px 0 0;color:var(--mut);max-width:60ch}
@@ -177,8 +207,6 @@ dialog label{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--mut
 #ddel{color:var(--pink)}
 #ddel.arm{background:var(--pink);color:var(--on)}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
-#bkBtn{margin-left:auto}
-#mode{margin-left:0}
 /* potes */
 .jars{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .jar{display:flex;flex-direction:column;gap:10px;align-items:stretch}
@@ -281,10 +309,10 @@ span.pxc:hover{outline:0}
 <div id="bg" class="empty"></div><div id="veil"></div>
 <header><div class="hin">
 <div class="brand">Planejamento <b>2027</b></div>
-<button id="bkBtn" class="ghost sm" data-act="temas">Estilo</button><button class="ghost sm" data-act="backup">Backup</button>
-<span id="mode">Carregando seus dados…</span>
-<nav id="nav"></nav>
+<nav id="nav" aria-label="Seções"></nav>
+<div class="tools"><span id="mode">Carregando seus dados…</span><button class="ghost sm" data-act="temas">Estilo</button><button class="ghost sm" data-act="backup">Backup</button></div>
 </div></header>
+<nav id="bnav" aria-label="Seções"></nav>
 <main id="view"><div class="panel empty-s"><h3>Carregando seu ano…</h3>Só um segundo.</div></main>
 <footer>Seus dados ficam salvos só neste navegador. Use o botão Backup para guardar uma cópia ou levar para outro aparelho.</footer>
 <input type="file" id="proofIn" accept="image/*" multiple hidden>
@@ -332,7 +360,19 @@ function applyTema(t){
 }
 const CATG=['Carreira','Saúde','Finanças','Relacionamentos','Autocuidado','Estudos','Viagem','Casa','Criatividade'];
 const CATF=['Moradia','Alimentação','Mercado','Transporte','Lazer','Saúde','Beleza','Roupas','Educação','Assinaturas','Presentes','Outros'];
-const TABS=[['inicio','Visão geral'],['objetivos','Objetivos'],['potes','Potes'],['habitos','Hábitos'],['diario','Diário'],['calendario','Calendário'],['financas','Finanças'],['viagens','Viagens'],['livros','Livros'],['desejos','Desejos'],['fotos','Fotos'],['retro','Retrospectiva']];
+const IC={
+  sol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  alvo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  carteira:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="16.5" cy="13.5" r="1.4" fill="currentColor"/></svg>',
+  coracao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>'};
+const GROUPS=[
+  ['hoje','Hoje','sol',[['inicio','Visão geral'],['retro','Retrospectiva']]],
+  ['metas','Metas','alvo',[['objetivos','Objetivos'],['potes','Potes'],['habitos','Hábitos'],['calendario','Calendário']]],
+  ['dinheiro','Dinheiro','carteira',[['financas','Finanças'],['viagens','Viagens'],['desejos','Desejos']]],
+  ['eu','Eu','coracao',[['diario','Diário'],['livros','Livros'],['fotos','Fotos']]]];
+const groupOf=t=>GROUPS.find(g=>g[3].some(x=>x[0]===t))||GROUPS[0];
+const lastSub={};
+const TABS=GROUPS.flatMap(g=>g[3]);
 const hashc=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 
 /* ---------- dados ---------- */
@@ -443,6 +483,14 @@ function events(){
 /* ---------- views ---------- */
 const V={};
 
+function hojeCard(){
+  const t=today(),hs=all('habit').filter(h=>h.freq==='daily'),e=items.get('d-'+t)||{};
+  const wd=pd(t).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  return `<section class="panel hoje"><div class="row"><h3>Hoje</h3><span class="mut sm-t">${esc(wd)}</span><span class="sp"></span><button class="sm ghost" data-act="dgo" data-v="${t}">${(e.text||'').trim()?'Continuar o diário':'Escrever no diário'}</button></div>
+  <div style="margin-top:12px"><strong class="sm-t">Como está o dia?</strong><div class="qm" style="margin-top:6px">${MOODS.map(([l,c],i)=>`<button class="${e.mood===i+1?'on':''}" data-act="qmood" data-v="${i+1}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>
+  ${hs.length?`<ul>${hs.map(h=>{const v=(h.log||{})[t];return `<li><strong>${esc(h.title)}</strong><div class="marks">${[[1,'Feito'],[.5,'Meio'],[0,'Não fiz']].map(([n,l])=>`<button class="m${n===.5?5:n} ${v!==undefined&&num(v)===n?'on':''}" data-act="hmark" data-id="${h.id}" data-k="${t}" data-v="${n}">${l}</button>`).join('')}</div></li>`}).join('')}</ul>`:`<p class="mut sm-t" style="margin:12px 0 0">Crie hábitos diários em <a href="#potes">Metas › Potes</a> e marque eles aqui todo dia.</p>`}
+  </section>`;
+}
 V.inicio=()=>{
   const s=S(),goals=all('goal'),books=all('book'),trips=all('trip'),tx=all('txn'),habits=all('habit');
   const gAvg=goals.length?goals.reduce((a,g)=>a+gProg(g),0)/goals.length:0;
@@ -476,6 +524,7 @@ V.inicio=()=>{
   return `
   <div class="top"><div><h1>Seu ano, em crescimento</h1><p>Tudo que você planejou para ${YEAR} num lugar só: o quanto já andou em cada área e o que vem a seguir.</p></div></div>
   ${needBk?`<div class="panel nudge"><span class="sp">${lb?'Seu último backup foi em '+fmtD(lb)+'.':'Você ainda não fez nenhum backup.'} Seus dados ficam só neste navegador, então vale guardar uma cópia.</span><button class="sm" data-act="backup">Fazer backup</button></div>`:''}
+  ${hojeCard()}
   <div class="hero">
     <section class="panel">
       <div class="row"><h3>Índice do ano</h3><span class="sp"></span><span class="big" style="color:var(--pink)">${score}%</span></div>
@@ -786,8 +835,11 @@ function render(){
   const a=document.activeElement;
   if(a&&$('#view').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='range'){pending=true;return}
   pending=false;
-  $('#nav').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${st.tab===k?'on':''}">${l}</a>`).join('');
-  $('#view').innerHTML=V[st.tab]();
+  const G=groupOf(st.tab);lastSub[G[0]]=st.tab;
+  const nav=GROUPS.map(g=>`<a href="#${lastSub[g[0]]||g[3][0][0]}" class="${g===G?'on':''}" ${g===G?'aria-current="page"':''}>${IC[g[2]]}<span>${g[1]}</span></a>`).join('');
+  $('#nav').innerHTML=nav;$('#bnav').innerHTML=nav;
+  const sub=G[3].length>1?`<div class="subnav">${G[3].map(([k,l])=>`<a href="#${k}" class="${k===st.tab?'on':''}">${l}</a>`).join('')}</div>`:'';
+  $('#view').innerHTML=sub+V[st.tab]();
   renderBg();
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},0));
@@ -803,7 +855,7 @@ function renderBg(){
   bg.innerHTML=cols.map((c,i)=>{if(!c.length)c=ph.slice().reverse();let a=c.slice();while(a.length<5)a=a.concat(c);const im=a.map(u=>`<img src="${esc(u)}" alt="">`).join('');return `<div class="${i%2?'down':'up'}"><div class="track" style="--d:${a.length*(9+i)}s">${im}${im}</div></div>`}).join('');
 }
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(renderBg,200)});
-function route(){const h=location.hash.slice(1);st.tab=TABS.some(t=>t[0]===h)?h:'inicio';if(st.tab!=='viagens')st.trip=null;render();scrollTo(0,0)}
+function route(){let h=location.hash.slice(1);const gh=GROUPS.find(g=>g[0]===h);if(gh)h=lastSub[gh[0]]||gh[3][0][0];st.tab=TABS.some(t=>t[0]===h)?h:'inicio';if(st.tab!=='viagens')st.trip=null;render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* ---------- diálogo ---------- */
@@ -1000,6 +1052,7 @@ document.addEventListener('click',e=>{
     case 'bkconf':{const d=pendImport;pendImport=null;const stt=document.getElementById('bkst');if(stt)stt.textContent='Importando…';importBk(d).then(()=>{closeDlg();flash('Backup importado')}).catch(err=>{if(stt)stt.textContent=err.message||'Não consegui importar.'});return}
     case 'dnav':return turn(+v);
     case 'dgo':st.dd=v;if(st.tab!=='diario'){location.hash='diario';return}return render();
+    case 'qmood':{const k=today(),e=clean(items.get('d-'+k)||{id:'d-'+k,kind:'diary',date:k,mood:0,text:'',grat:[]});e.mood=e.mood===+v?0:+v;return save(e)}
     case 'mood':{flushDiary();const e=diaryItem();e.mood=e.mood===+v?0:+v;return save(e)}
     case 'pxl':st.px=v;return render();
     case 'px':{if(st.px==='humor'){st.dd=v;location.hash='diario';return}const h=items.get(st.px);if(!h)return;const log={...(h.log||{})},c=log[v],nx=c===undefined?1:num(c)===1?.5:num(c)===.5?0:undefined;if(nx===undefined)delete log[v];else log[v]=nx;return save({...h,log})}
