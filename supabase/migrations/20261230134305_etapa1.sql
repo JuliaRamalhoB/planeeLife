@@ -105,7 +105,8 @@ declare
   nasceu timestamptz;
 begin
   if eu is null then return 'sem_login'; end if;
-  select user_id into quem from public.profiles where invite_code = lower(trim(codigo));
+  -- "for update": dois amigos ao mesmo tempo não passam do limite de 3.
+  select user_id into quem from public.profiles where invite_code = lower(trim(codigo)) for update;
   if quem is null then return 'codigo_invalido'; end if;
   if quem = eu then return 'proprio_convite'; end if;
   if exists (select 1 from public.invites where invitee = eu) then return 'ja_convidado'; end if;
@@ -153,6 +154,11 @@ $$;
 -- Usado pela tarefa semanal para o projeto não pausar.
 create or replace function public.ping()
 returns int language sql stable set search_path = '' as $$ select 1 $$;
+
+-- Permissões das tabelas: neste projeto nada fica acessível por omissão, por isso é tudo explícito.
+revoke all on public.items, public.profiles, public.invites, public.activity_days, public.rewards from public, anon, authenticated;
+grant select, insert, update, delete on public.items to authenticated;
+grant select on public.profiles, public.invites, public.activity_days, public.rewards to authenticated;
 
 revoke execute on function public.aceitar_convite(text), public.marcar_dia(), public.meu_estado() from public, anon;
 grant  execute on function public.aceitar_convite(text), public.marcar_dia(), public.meu_estado() to authenticated;
