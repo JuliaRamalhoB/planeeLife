@@ -144,6 +144,11 @@ test('importar um backup com conta ligada junta, sem apagar o que está na nuvem
   const ant=a.items.get('g2')._m;a.items.clear();a.save(G('g2','do backup',{_m:ant}));await a.sync.importado();await a.sync.correr();
   assert.equal(a.items.get('g1').title,'nuvem');assert.equal(s.rows.get('g2').data.title,'do backup');
 });
+test('conta apagada: os dados ficam no aparelho e nada mais é enviado',async()=>{
+  const {s,a}=await par();a.save(G('g1','x'));await a.sync.correr();await a.del('g1');a.save(G('g2','y'));
+  await a.sync.desligar();s.rows.clear();
+  assert.equal(await a.sync.correr(),null);assert.equal(a.sync.uid(),null);assert.equal(a.tumbas.size,0);assert.ok(a.items.has('g2'));assert.equal(s.rows.size,0);
+});
 test('sem conta ligada não envia nada nem guarda marcas de apagado',async()=>{
   const s=servidor(),a=aparelho(s);a.save(G('g1','x'));await a.sync.iniciar();
   assert.equal(await a.sync.correr(),null);await a.del('g1');assert.equal(s.rows.size,0);assert.equal(a.tumbas.size,0);

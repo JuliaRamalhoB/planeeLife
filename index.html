@@ -1078,6 +1078,9 @@ document.addEventListener('click',e=>{
     case 'sincagora':return sincroniza();
     case 'sair':return sair();
     case 'convidar':return convidar(el);
+    case 'exportar':return exportarConta(el);
+    case 'apagarconta':return apagarDlg();
+    case 'apagarsim':return apagarConta(el);
     case 'temas':return temasDlg();
     case 'ano':return anoDlg();
     case 'setano':{YEAR=+v;closeDlg();st.hp={};return render()}
@@ -1211,7 +1214,7 @@ async function sincroniza(){
 /* convites: as regras correm no servidor; aqui só se guarda o código até haver login */
 let avisoConvite='';
 const convitePend=()=>{try{return localStorage.getItem('planee-convite')||''}catch(e){return ''}};
-const RESP={ok:'Convite aceito! Você ganhou 14 dias.',ja_convidado:'Você já tinha aceitado um convite antes.',proprio_convite:'Este é o seu próprio convite. Mande o link a um amigo.',codigo_invalido:'Este link de convite não é válido.',conta_antiga:'Convites só valem nos primeiros 7 dias da conta.',limite_do_amigo:'Quem convidou você já usou os 3 convites deste ano.'};
+const RESP={ok:'Convite aceito! Você ganhou 3 dias grátis.',ja_convidado:'Você já tinha aceitado um convite antes.',proprio_convite:'Este é o seu próprio convite. Mande o link a um amigo.',codigo_invalido:'Este link de convite não é válido.',conta_antiga:'Convites só valem nos primeiros 7 dias da conta.',limite_do_amigo:'Quem convidou você já usou os 3 convites deste ano.'};
 function lerConvite(){
   const u=new URL(location.href),c=(u.searchParams.get('convite')||'').trim().toLowerCase();
   if(!u.searchParams.has('convite'))return false;
@@ -1235,9 +1238,9 @@ async function marcaDia(){
 async function mostraConvites(){
   const {data,error}=await sb.rpc('meu_estado'),e=document.getElementById('convites');if(!e)return;
   if(error||!data){e.textContent='Não consegui carregar os convites agora.';return}
-  const cheio=data.convites_ano>=3,ate=data.teste_ate&&new Date(data.teste_ate)>new Date()?`<br>Os seus 14 dias de convite vão até ${esc(fmtD(ymd(new Date(data.teste_ate))))}.`:'';
-  e.innerHTML=`<p class="mut sm-t" style="margin:0 0 10px">O amigo ganha 14 dias. Você ganha 7 quando ele usar o site em 3 dias diferentes. Por agora tudo no site é grátis: os dias ficam guardados na sua conta.</p>
-    <p style="margin:0 0 10px"><strong>${data.convites_ano} de 3</strong> convites usados este ano · <strong>${data.dias_ganhos_ano}</strong> dias ganhos${ate}</p>
+  const cheio=data.convites_ano>=3;
+  e.innerHTML=`<p class="mut sm-t" style="margin:0 0 10px">O amigo ganha 3 dias grátis. Você ganha 7 quando ele usar o site em 3 dias diferentes. Por agora tudo no site é grátis, por isso os dias ficam guardados e não se gastam.</p>
+    <p style="margin:0 0 10px"><strong>${data.convites_ano} de 3</strong> convites usados este ano · <strong>${data.dias_guardados}</strong> dias guardados</p>
     ${cheio?'<p class="mut sm-t" style="margin:0">Você já usou os convites deste ano. No próximo ano tem mais 3.</p>':`<button type="button" class="ghost" data-act="convidar" data-v="${esc(data.codigo)}" style="width:100%">${navigator.share?'Enviar convite':'Copiar link do convite'}</button>`}`;
 }
 async function convidar(btn){
@@ -1253,9 +1256,9 @@ async function convidar(btn){
 const meus=()=>[...items.values()].filter(i=>i.kind!=='settings').length;
 function contaDlg(){
   if(mode!=='idb'||!window.PlaneeSync)return openDlg({title:'Conta',f:[],noSave:1,extra:'<p class="mut" style="margin:0">Este navegador não permite guardar dados (talvez seja uma aba anônima). Abra o site numa aba normal para entrar na sua conta.</p>'});
-  if(!sessao)return openDlg({title:'Entrar na sua conta',f:[],noSave:1,extra:`${convitePend()?'<p style="margin:0"><strong>Um amigo convidou você.</strong> Entre com o Google para aceitar e ganhar 14 dias.</p>':''}<p class="mut" style="margin:0">A conta é opcional e grátis. Com ela, o seu planejamento aparece no celular e no computador. Sem ela, tudo continua a funcionar só neste navegador.</p><button type="button" data-act="entrar">Entrar com o Google</button><div id="contaEst" class="mut sm-t" role="status"></div>`});
+  if(!sessao)return openDlg({title:'Entrar na sua conta',f:[],noSave:1,extra:`${convitePend()?'<p style="margin:0"><strong>Um amigo convidou você.</strong> Entre com o Google para aceitar e ganhar 3 dias grátis.</p>':''}<p class="mut" style="margin:0">A conta é opcional e grátis. Com ela, o seu planejamento aparece no celular e no computador. Sem ela, tudo continua a funcionar só neste navegador.</p><button type="button" data-act="entrar">Entrar com o Google</button><div id="contaEst" class="mut sm-t" role="status"></div>`});
   const mail=esc(sessao.user.email||''),av=avisoConvite?`<p style="margin:0" role="status"><strong>${esc(avisoConvite)}</strong></p>`:'';avisoConvite='';
-  if(ligado()){openDlg({title:'Sua conta',f:[],noSave:1,extra:`${av}<p style="margin:0"><strong>${mail}</strong></p><div id="contaEst" class="mut sm-t" role="status">${esc(estSync)}</div><button type="button" data-act="sincagora">Sincronizar agora</button><h3 style="font-size:20px;margin-top:6px">Convidar amigos</h3><div id="convites" class="mut sm-t">Carregando…</div><button type="button" class="ghost" data-act="sair">Sair da conta</button><p class="mut sm-t" style="margin:0">Ao sair, os dados continuam neste navegador. Num computador partilhado, lembre-se disso.</p>`});return void mostraConvites()}
+  if(ligado()){openDlg({title:'Sua conta',f:[],noSave:1,extra:`${av}<p style="margin:0"><strong>${mail}</strong></p><div id="contaEst" class="mut sm-t" role="status">${esc(estSync)}</div><button type="button" data-act="sincagora">Sincronizar agora</button><h3 style="font-size:20px;margin-top:6px">Convidar amigos</h3><div id="convites" class="mut sm-t">Carregando…</div><button type="button" class="ghost" data-act="sair">Sair da conta</button><p class="mut sm-t" style="margin:0">Ao sair, os dados continuam neste navegador. Num computador partilhado, lembre-se disso.</p><h3 style="font-size:20px;margin-top:6px">Os seus dados</h3><button type="button" class="ghost" data-act="exportar">Baixar todos os meus dados</button><button type="button" class="ghost" data-act="apagarconta">Apagar a minha conta</button>`});return void mostraConvites()}
   const outra=sync&&sync.uid(),n=meus();
   openDlg({title:'Levar os meus dados para a conta',f:[],noSave:1,extra:`${av}<p style="margin:0">Você entrou como <strong>${mail}</strong>.</p>
     ${outra?'<p style="margin:0"><strong>Atenção:</strong> os dados deste navegador estavam ligados a outra conta. Só continue se forem seus.</p>':''}
@@ -1284,6 +1287,36 @@ async function sair(){
   clearTimeout(syncT);
   try{await sb.auth.signOut({scope:'local'})}catch(e){}
   sessao=null;closeDlg();estado('Salvo neste navegador');
+}
+async function exportarConta(btn){
+  btn.disabled=true;btn.textContent='Preparando…';
+  await sincroniza(); // traz primeiro o que só estiver na nuvem
+  await exportBk(btn);btn.disabled=false;
+}
+function apagarDlg(){
+  openDlg({title:'Apagar a minha conta',f:[],noSave:1,extra:`<p style="margin:0">Isto apaga da nuvem, para sempre, os seus itens, fotos, convites e dias guardados. <strong>Não dá para desfazer.</strong></p>
+    <p class="mut" style="margin:0">O que está neste navegador e nos seus outros aparelhos continua lá.</p>
+    <button type="button" class="ghost" data-act="exportar">Baixar todos os meus dados antes</button>
+    <label for="apagaTxt">Para confirmar, escreva APAGAR<input id="apagaTxt" autocomplete="off" autocapitalize="characters"></label>
+    <button type="button" data-act="apagarsim">Apagar a conta para sempre</button><div id="contaEst" class="mut sm-t" role="status"></div>`});
+}
+async function apagarConta(btn){
+  if(!sessao)return;
+  if(val('apagaTxt').toUpperCase()!=='APAGAR')return estado('Escreva APAGAR para confirmar');
+  btn.disabled=true;estado('Apagando a conta…');clearTimeout(syncT);
+  const uid=sessao.user.id;
+  try{
+    await sync.correr().catch(()=>{}); // última cópia para este aparelho, enquanto ainda existe
+    const F=sb.storage.from('fotos');
+    for(let k=0;k<5;k++){
+      const l=await F.list(uid,{limit:100});if(l.error)throw l.error;if(!l.data.length)break;
+      const d=await F.remove(l.data.map(x=>uid+'/'+x.name));if(d.error)throw d.error;
+    }
+    const {data,error}=await sb.rpc('apagar_conta');if(error||data!=='ok')throw error||new Error(data);
+  }catch(e){console.warn('apagar',e);btn.disabled=false;return estado('Não consegui apagar a conta. Tente de novo daqui a pouco')}
+  await sync.desligar();
+  try{await sb.auth.signOut({scope:'local'})}catch(e){}
+  sessao=null;closeDlg();estado('Conta apagada. Os dados continuam neste navegador');
 }
 async function iniciaConta(){
   if(!window.PlaneeSync||mode!=='idb')return;

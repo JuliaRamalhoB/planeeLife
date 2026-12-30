@@ -53,7 +53,7 @@ begin
   exception when insufficient_privilege then null; end;
   -- prémios e perfil não se mudam a partir do navegador
   begin
-    update public.profiles set trial_until = now() + interval '9 years' where user_id = b;
+    update public.profiles set invite_code = 'batota00' where user_id = b;
     raise exception 'FALHA: B mudou o próprio perfil';
   exception when insufficient_privilege then null; end;
   begin
@@ -83,7 +83,26 @@ begin
   perform public.marcar_dia(); perform public.marcar_dia();
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   j := public.meu_estado();
-  assert (j->>'dias_ganhos_ano')::int = 7 and (j->>'convites_ano')::int = 3 and (j->>'convites_ativos')::int = 1, 'estado errado: ' || j::text;
+  assert (j->>'dias_guardados')::int = 7 and (j->>'convites_ano')::int = 3 and (j->>'convites_ativos')::int = 1, 'estado errado: ' || j::text;
+
+  -- O amigo tem 3 dias guardados
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  assert (public.meu_estado()->>'dias_guardados')::int = 3, 'o amigo devia ter 3 dias';
+  -- B apaga a conta: só desaparece o que é da B, e a A mantém os dias que ganhou
+  insert into public.items (id, kind, data) values ('b1', 'goal', '{}');
+  assert public.apagar_conta() = 'ok', 'apagar conta falhou';
+  reset role;
+  assert not exists (select 1 from auth.users where id = b) and not exists (select 1 from public.items where user_id = b)
+     and not exists (select 1 from public.rewards where user_id = b), 'ficaram dados da B';
+  assert exists (select 1 from public.items where user_id = a), 'apagou dados da A';
+  set local role authenticated;
+  begin
+    insert into storage.objects (bucket_id, name, owner_id) values ('fotos', b || '/f.jpg', b::text);
+    raise exception 'FALHA: conta apagada ainda envia fotos';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  assert (public.meu_estado()->>'dias_guardados')::int = 7, 'A perdeu os dias';
+  assert public.apagar_conta() = 'tem_fotos', 'apagou a conta com fotos por remover';
 
   -- Limite de 50 fotos
   for n in 2..50 loop
@@ -104,6 +123,10 @@ begin
   begin
     perform public.meu_estado();
     raise exception 'FALHA: visitante chama meu_estado';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.apagar_conta();
+    raise exception 'FALHA: visitante chama apagar_conta';
   exception when insufficient_privilege then null; end;
   assert public.ping() = 1, 'ping falhou';
   reset role;

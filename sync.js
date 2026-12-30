@@ -79,7 +79,7 @@ function criarSync(d){
     const por=async l=>{
       const r=await sb.from('items').upsert(l,{onConflict:'user_id,id'});
       if(!r.error)return feito(l);
-      const e=erro(r),mau=e.status>=400&&e.status<500&&![401,403,408,429].includes(e.status);
+      const e=erro(r),mau=e.status>=400&&e.status<500&&![401,403,408,429].includes(e.status)&&e.code!=='23503'; // 23503: a conta já não existe
       if(!mau)throw e;
       if(l.length===1){recusados.set(l[0].id,M(l[0].data));return}
       for(const x of l)await por([x]); // um item recusado não pode bloquear os outros
@@ -150,6 +150,11 @@ function criarSync(d){
       catch(e){S=ant;await guardar();throw e}
     },
     async apagado(i){if(!S.uid||!i)return;await tumbas.por({id:i.id,kind:i.kind,_m:carimbo(M(i))});delete S.known[i.id]},
+    // Conta apagada: este aparelho fica com os dados e deixa de estar ligado.
+    async desligar(){
+      if(aCorrer)await aCorrer.catch(()=>{});
+      S=vazio();recusados.clear();falhou.clear();for(const t of await tumbas.todas())await tumbas.tirar(t.id);await guardar();
+    },
     async importado(){if(!S.uid)return;S.known={};S.cursor=null;await guardar()}
   };
 }
