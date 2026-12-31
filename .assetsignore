@@ -1,0 +1,10 @@
+# Só vai para o ar o que está aqui com "!"; ficheiros novos do site têm de ser acrescentados.
+/*
+!/index.html
+!/sync.js
+!/vendor
+!/manifest.webmanifest
+!/apple-touch-icon.png
+!/favicon-32.png
+!/icon-192.png
+!/icon-512.png

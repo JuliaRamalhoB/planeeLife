@@ -1,0 +1,8 @@
+{
+  // Cloudflare: site só de ficheiros estáticos (o que é publicado está em .assetsignore)
+  "name": "planeelife",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": { "directory": "./" }
+}
