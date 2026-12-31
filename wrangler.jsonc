@@ -4,5 +4,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": true,
-  "assets": { "directory": "./" }
+  "assets": { "directory": "./" },
+  // obrigatório para os links de teste das branches (pode ficar vazio)
+  "previews": {}
 }
