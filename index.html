@@ -53,7 +53,9 @@ button.x:hover{color:var(--pink)}
 #veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(var(--gr),.55),rgba(var(--gr),.25) 40%,rgba(var(--gr),.7))}
 @media(max-width:700px){#bg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#bg .track{animation:none}}
-header,main,footer{position:relative;z-index:1}
+header,main,footer,#mudou{position:relative;z-index:1}
+#mudou:not([hidden]){display:grid;gap:12px;max-width:760px;margin:16px auto 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--gr),.96)}
+#mudou p{margin:0}#mudou .bts{display:flex;flex-wrap:wrap;gap:10px}
 header{position:sticky;top:0;z-index:50;background:rgba(var(--gr),.96);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .hin{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px 24px}
 .brand{font-family:var(--fd);font-style:var(--fs);font-weight:var(--fw);font-size:24px;white-space:nowrap}
@@ -318,6 +320,7 @@ span.pxc:hover{outline:0}
 <div class="tools"><span id="mode" role="status">Carregando seus dados…</span><button class="ghost sm" data-act="conta" id="contaB">Entrar</button><button class="ghost sm" data-act="temas">Estilo</button><button class="ghost sm" data-act="backup">Backup</button></div>
 </div></header>
 <nav id="bnav" aria-label="Seções"></nav>
+<section id="mudou" aria-label="Novo endereço" hidden></section>
 <main id="view"><div class="panel empty-s"><h3>Carregando seu ano…</h3>Só um segundo.</div></main>
 <footer id="rodape">Seus dados ficam salvos só neste navegador. Use o botão Backup para guardar uma cópia ou levar para outro aparelho.</footer>
 <input type="file" id="proofIn" accept="image/*" multiple hidden>
@@ -1075,6 +1078,7 @@ document.addEventListener('click',e=>{
     case 'conta':return contaDlg();
     case 'entrar':return entrar(el);
     case 'levar':return levar(el);
+    case 'mudar':return mudar(el);
     case 'sincagora':return sincroniza();
     case 'sair':return sair();
     case 'convidar':return convidar(el);
@@ -1188,11 +1192,13 @@ async function paraNuvem(b){
   for(const m of [1600,1200,900,640]){if(c.size<=300*1024&&/^image\/(jpeg|png|webp)$/.test(c.type))return c;c=await shrink(b,m)}
   return c;
 }
+let avisoLigado=null;
 function estado(t){
   estSync=t;const on=sessao&&sync&&sync.uid()===sessao.user.id;
   $('#contaB').textContent=sessao?'Conta':'Entrar';
   $('#rodape').textContent=on?'Seus dados ficam salvos neste navegador e na sua conta. O botão Backup continua a guardar uma cópia só sua.':'Seus dados ficam salvos só neste navegador. Use o botão Backup para guardar uma cópia ou levar para outro aparelho.';
   if(t)flash(t);
+  if(ANTIGO&&on!==avisoLigado){avisoLigado=on;avisaMudanca()}
   const e=document.getElementById('contaEst');if(e)e.textContent=t;
 }
 const ligado=()=>!!(sync&&sessao&&sync.uid()===sessao.user.id);
@@ -1244,7 +1250,7 @@ async function mostraConvites(){
     ${cheio?'<p class="mut sm-t" style="margin:0">Você já usou os convites deste ano. No próximo ano tem mais 3.</p>':`<button type="button" class="ghost" data-act="convidar" data-v="${esc(data.codigo)}" style="width:100%">${navigator.share?'Enviar convite':'Copiar link do convite'}</button>`}`;
 }
 async function convidar(btn){
-  const url=location.origin+location.pathname+'?convite='+btn.dataset.v;
+  const url=(ANTIGO?NOVO:location.origin+location.pathname)+'?convite='+btn.dataset.v;
   try{
     if(navigator.share)return await navigator.share({title:'Planejamento',text:'Vem planejar o ano comigo:',url});
     await navigator.clipboard.writeText(url);btn.textContent='Link copiado';
@@ -1318,7 +1324,40 @@ async function apagarConta(btn){
   try{await sb.auth.signOut({scope:'local'})}catch(e){}
   sessao=null;closeDlg();estado('Conta apagada. Os dados continuam neste navegador');
 }
+/* mudança de endereço: no github.io, quem não tem nada guardado segue logo para o novo.
+   Quem tem dados fica, com um aviso, porque o navegador não os passa de um endereço para o outro. */
+const NOVO='https://planeelife.planeelife.workers.dev/',ANTIGO=location.hostname==='juliaramalhob.github.io';
+function avisaMudanca(){
+  const e=$('#mudou');if(!ANTIGO)return;
+  const on=ligado();e.hidden=false;
+  e.innerHTML=`<p><strong>O site mudou de endereço.</strong> ${on?'Os seus dados vão para a sua conta. No novo endereço, entre com <strong>'+esc(sessao.user.email||'a mesma conta')+'</strong>.':'Os seus dados estão guardados só aqui. Para os levar, entre na sua conta e escolha “Levar os meus dados para a conta”. Se preferir não ter conta, baixe um backup e importe-o no novo endereço.'}</p>
+    <div class="bts">${on?'<button type="button" data-act="mudar">Ir para o novo endereço</button>':`<button type="button" data-act="conta">Entrar e levar os dados</button><button type="button" class="ghost" data-act="backup">Fazer backup</button><button type="button" class="ghost" data-act="mudar">Ir para o novo endereço</button>`}</div>`;
+}
+// devolve true quando a página já está a sair
+async function mudouEndereco(){
+  if(!ANTIGO)return false;
+  const q=new URLSearchParams(location.search);
+  if(!q.has('code')&&!q.has('error')&&!meus()&&!burl.size){
+    let conta=false;try{conta=!!localStorage.getItem('planee-auth')}catch(e){}
+    if(!conta){location.replace(NOVO+location.search+location.hash);return true}
+  }
+  avisaMudanca();return false;
+}
+async function mudar(btn){
+  flushDiary();
+  if(ligado()&&!btn.dataset.ir){
+    const t=btn.textContent;btn.disabled=true;btn.textContent='Guardando na sua conta…';
+    let r=null;try{r=await sync.correr()}catch(e){console.warn('mudar',e)}
+    if(!r||r.fotosFora||r.recusados){
+      btn.disabled=false;btn.dataset.ir='1';btn.textContent='Ir mesmo assim';
+      return estado(r?resumo(r)+'. Faça um backup antes de ir':'Não consegui guardar tudo na conta. Tente de novo daqui a pouco');
+    }
+    btn.disabled=false;btn.textContent=t;
+  }
+  location.href=NOVO;
+}
 async function iniciaConta(){
+  if(await mudouEndereco())return;
   if(!window.PlaneeSync||mode!=='idb')return;
   const convidado=lerConvite();
   const q=new URLSearchParams(location.search),volta=q.has('code')||q.has('error');
@@ -1347,7 +1386,7 @@ function useLocal(){
   mode='local';
   try{(JSON.parse(localStorage.getItem('plan2027')||'[]')).forEach(i=>items.set(i.id,i))}catch(e){}
   applyTema(S().tema||'vinho');applyFonte(S().fonte||'classica');CUR=MOEDAS[S().moeda]?S().moeda:'EUR';
-  flash('Sem fotos neste navegador');loaded=true;route();
+  flash('Sem fotos neste navegador');loaded=true;route();avisaMudanca();
 }
 (async()=>{
   try{
